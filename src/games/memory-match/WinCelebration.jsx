@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { playFanfare } from '../../hooks/useSound';
 import Sidekick from './Sidekick';
+import { winSticker } from '../../lib/winSticker';
 
 // Generate random confetti pieces
 function makeConfetti(count = 30) {
@@ -21,6 +22,7 @@ export default function WinCelebration({ theme, nextLevel, onPlayAgain, onLevelU
 
   useEffect(() => {
     playFanfare();
+    winSticker();
     const timer = setTimeout(() => setShowButtons(true), 2000);
     return () => clearTimeout(timer);
   }, []);

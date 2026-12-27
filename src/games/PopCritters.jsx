@@ -305,7 +305,7 @@ export default function PopCritters() {
       <StreakBadge streak={streak} />
 
       {/* Difficulty label */}
-      <div className="fixed top-4 left-16 z-50 bg-amber-900/40 backdrop-blur-sm rounded-full px-4 py-2
+      <div className="fixed top-4 left-28 z-50 bg-amber-900/40 backdrop-blur-sm rounded-full px-4 py-2
                       text-lg font-heading text-amber-200 border-2 border-amber-600/30">
         {difficulty?.emoji} {difficulty?.label}
       </div>

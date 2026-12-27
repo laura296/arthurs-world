@@ -1,17 +1,16 @@
-import { lazy, Suspense, useEffect, useState, createContext, useContext } from 'react';
+import { lazy, Suspense, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { setGlobalMute } from './hooks/useSound';
 import { SectionProvider } from './contexts/SectionContext';
 import ArthurBear from './components/ArthurBear';
 import GameErrorBoundary from './components/GameErrorBoundary';
 import PageTransition from './components/PageTransition';
-import { useSessionTimer } from './components/SessionTimer';
-
-export const SessionTimerContext = createContext(null);
+import { SessionTimerProvider } from './components/SessionTimer';
+import StickerToast from './components/StickerToast';
 
 // Lazy load all routes
-const ModePicker = lazy(() => import('./pages/ModePicker'));
-const SectionPicker = lazy(() => import('./pages/SectionPicker'));
+const Home = lazy(() => import('./pages/Home'));
+const StickerBook = lazy(() => import('./pages/StickerBook'));
 const GameGrid = lazy(() => import('./pages/GameGrid'));
 const BubblePop = lazy(() => import('./games/BubblePop'));
 const FeedAnimals = lazy(() => import('./games/FeedAnimals'));
@@ -83,75 +82,15 @@ const NumberLine = lazy(() => import('./games/NumberLine'));
 const StackBricks = lazy(() => import('./games/StackBricks'));
 const OddOnePicks = lazy(() => import('./games/OddOnePicks'));
 
-// ── Enhanced Loading Screen ──────────────────────────────────────────
-const LOADING_MESSAGES = [
-  'Getting ready...',
-  'Sprinkling magic...',
-  'Almost there...',
-  'Loading adventures...',
-];
-
-const SPARKLE_POSITIONS = [
-  { angle: 0,   rx: 56, ry: 40, size: 6,  delay: 0 },
-  { angle: 45,  rx: 50, ry: 36, size: 5,  delay: 0.3 },
-  { angle: 90,  rx: 58, ry: 42, size: 7,  delay: 0.6 },
-  { angle: 135, rx: 52, ry: 38, size: 4,  delay: 0.9 },
-  { angle: 180, rx: 54, ry: 40, size: 6,  delay: 1.2 },
-  { angle: 225, rx: 48, ry: 34, size: 5,  delay: 1.5 },
-  { angle: 270, rx: 56, ry: 44, size: 7,  delay: 1.8 },
-  { angle: 315, rx: 50, ry: 38, size: 4,  delay: 2.1 },
-];
-
+/** Shown for a blink while a screen loads. No words: Arthur is there, that's enough. */
 function Loading() {
-  const [msgIdx, setMsgIdx] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setMsgIdx(i => (i + 1) % LOADING_MESSAGES.length), 1800);
-    return () => clearInterval(t);
-  }, []);
-
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-night gap-4 overflow-hidden">
-      {/* Ambient glow */}
-      <div className="absolute inset-0 pointer-events-none"
-           style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(250,204,21,0.08) 0%, transparent 60%)' }} />
-
-      {/* Orbiting sparkles */}
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          {SPARKLE_POSITIONS.map((sp, i) => (
-            <div key={i} className="absolute loading-orbit-sparkle"
-                 style={{
-                   '--orbit-rx': `${sp.rx}px`,
-                   '--orbit-ry': `${sp.ry}px`,
-                   '--orbit-start': `${sp.angle}deg`,
-                   animationDelay: `${sp.delay}s`,
-                 }}>
-              <svg width={sp.size} height={sp.size} viewBox="0 0 20 20">
-                <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z"
-                      fill="#facc15" opacity="0.8" />
-              </svg>
-            </div>
-          ))}
-        </div>
-
-        {/* Pulse glow behind bear */}
-        <div className="absolute inset-[-30%] rounded-full animate-pulse"
-             style={{ background: 'radial-gradient(circle, rgba(250,204,21,0.12) 0%, transparent 70%)' }} />
-
-        <ArthurBear expression="happy" size={100} className="animate-float relative z-10" />
-      </div>
-
-      <span className="text-xl font-heading text-sun/80 transition-opacity duration-500"
-            key={msgIdx}
-            style={{ animation: 'gentleIn 0.5s ease-out' }}>
-        {LOADING_MESSAGES[msgIdx]}
-      </span>
-
-      {/* Tiny progress dots */}
-      <div className="flex gap-2">
+    <div className="w-full h-full flex flex-col items-center justify-center gap-6"
+         style={{ background: 'radial-gradient(circle at 50% 42%, #fff3cf, #f9c877 85%)' }}>
+      <ArthurBear expression="happy" size={150} className="animate-float" />
+      <div className="flex gap-3" aria-label="Loading">
         {[0, 1, 2].map(i => (
-          <div key={i} className="w-2 h-2 rounded-full bg-sun/40"
+          <div key={i} className="w-4 h-4 rounded-full bg-aw-amber"
                style={{ animation: `loadingDot 1.2s ease-in-out ${i * 0.2}s infinite` }} />
         ))}
       </div>
@@ -163,7 +102,8 @@ function Loading() {
 function MuteByMode({ children }) {
   const { mode } = useParams();
 
-  useEffect(() => {
+  // Layout effect: Quiet has to be on before the game's own effects make a sound
+  useLayoutEffect(() => {
     setGlobalMute(mode === 'quiet');
   }, [mode]);
 
@@ -180,29 +120,42 @@ const P = ({ children, variant }) => <PageTransition variant={variant}>{children
 /** Game route: MuteByMode + SectionProvider + ErrorBoundary + PageTransition */
 const G = ({ children }) => <M><S><E><P>{children}</P></E></S></M>;
 
+/**
+ * The games were laid out in rem for a phone-sized screen. Growing the root
+ * font size with the screen scales buttons, text and spacing up to iPad size
+ * without touching any drag or canvas coordinates. See `.aw-big` in index.css.
+ */
+function Big({ children }) {
+  useLayoutEffect(() => {
+    document.documentElement.classList.add('aw-big');
+    return () => document.documentElement.classList.remove('aw-big');
+  }, []);
+  return <G>{children}</G>;
+}
+
 // ── Routes ──────────────────────────────────────────────────────────
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<P><ModePicker /></P>} />
+      <Route path="/" element={<P><Home /></P>} />
+      <Route path="/stickers" element={<P><StickerBook /></P>} />
 
       {/* Mode-aware hub routes */}
-      <Route path="/games/:mode" element={<M><P><SectionPicker /></P></M>} />
       <Route path="/games/:mode/:section" element={<M><S><P><GameGrid /></P></S></M>} />
 
         {/* Individual games/stories */}
-        <Route path="/games/:mode/:section/bubble-pop" element={<G><BubblePop /></G>} />
-        <Route path="/games/:mode/:section/feed-animals" element={<G><FeedAnimals /></G>} />
-        <Route path="/games/:mode/:section/pop-critters" element={<G><PopCritters /></G>} />
-        <Route path="/games/:mode/:section/colouring-book" element={<G><ColouringBook /></G>} />
-        <Route path="/games/:mode/:section/free-art" element={<G><Colouring /></G>} />
-        <Route path="/games/:mode/:section/dot-art" element={<G><DotArt /></G>} />
-        <Route path="/games/:mode/:section/stamp-art" element={<G><StampArt /></G>} />
-        <Route path="/games/:mode/:section/music-pad" element={<G><MusicPad /></G>} />
-        <Route path="/games/:mode/:section/xylophone" element={<G><Xylophone /></G>} />
-        <Route path="/games/:mode/:section/drum-pad" element={<G><DrumPad /></G>} />
-        <Route path="/games/:mode/:section/animal-sounds" element={<G><AnimalSounds /></G>} />
-        <Route path="/games/:mode/:section/memory-match" element={<G><MemoryMatch /></G>} />
+        <Route path="/games/:mode/:section/bubble-pop" element={<Big><BubblePop /></Big>} />
+        <Route path="/games/:mode/:section/feed-animals" element={<Big><FeedAnimals /></Big>} />
+        <Route path="/games/:mode/:section/pop-critters" element={<Big><PopCritters /></Big>} />
+        <Route path="/games/:mode/:section/colouring-book" element={<Big><ColouringBook /></Big>} />
+        <Route path="/games/:mode/:section/free-art" element={<Big><Colouring /></Big>} />
+        <Route path="/games/:mode/:section/dot-art" element={<Big><DotArt /></Big>} />
+        <Route path="/games/:mode/:section/stamp-art" element={<Big><StampArt /></Big>} />
+        <Route path="/games/:mode/:section/music-pad" element={<Big><MusicPad /></Big>} />
+        <Route path="/games/:mode/:section/xylophone" element={<Big><Xylophone /></Big>} />
+        <Route path="/games/:mode/:section/drum-pad" element={<Big><DrumPad /></Big>} />
+        <Route path="/games/:mode/:section/animal-sounds" element={<Big><AnimalSounds /></Big>} />
+        <Route path="/games/:mode/:section/memory-match" element={<Big><MemoryMatch /></Big>} />
         <Route path="/games/:mode/:section/farm-book" element={<G><FarmBook /></G>} />
         <Route path="/games/:mode/:section/three-pigs" element={<G><ThreeLittlePigs /></G>} />
         <Route path="/games/:mode/:section/goldilocks" element={<G><Goldilocks /></G>} />
@@ -219,10 +172,10 @@ function AppRoutes() {
         <Route path="/games/:mode/:section/crab-sea" element={<G><CrabSea /></G>} />
         <Route path="/games/:mode/:section/cat-walked" element={<G><CatWalked /></G>} />
         <Route path="/games/:mode/:section/butterfly-stamped" element={<G><ButterflyStamped /></G>} />
-        <Route path="/games/:mode/:section/build-a-scene" element={<G><BuildAScene /></G>} />
-        <Route path="/games/:mode/:section/shape-match" element={<G><ShapeMatch /></G>} />
+        <Route path="/games/:mode/:section/build-a-scene" element={<Big><BuildAScene /></Big>} />
+        <Route path="/games/:mode/:section/shape-match" element={<Big><ShapeMatch /></Big>} />
         <Route path="/games/:mode/:section/ellie-tiny-folk" element={<G><EllieStorybook /></G>} />
-        <Route path="/games/:mode/:section/video/:videoId" element={<G><VideoPlayer /></G>} />
+        <Route path="/games/:mode/:section/video/:videoId" element={<Big><VideoPlayer /></Big>} />
 
         {/* Feelings Books */}
         <Route path="/games/:mode/:section/feelings-monster" element={<G><FeelingsMonster /></G>} />
@@ -242,35 +195,35 @@ function AppRoutes() {
         <Route path="/games/:mode/:section/snow-white" element={<G><SnowWhite /></G>} />
         <Route path="/games/:mode/:section/captain-hook" element={<G><CaptainHook /></G>} />
         <Route path="/games/:mode/:section/winnie-the-pooh" element={<G><WinnieThePooh /></G>} />
-        <Route path="/games/:mode/:section/fairy-dust" element={<G><FairyDust /></G>} />
-        <Route path="/games/:mode/:section/hades-river-styx" element={<G><HadesRiverStyx /></G>} />
-        <Route path="/games/:mode/:section/ursula-potions" element={<G><UrsulaPotions /></G>} />
-        <Route path="/games/:mode/:section/honey-hunt" element={<G><HoneyHunt /></G>} />
-        <Route path="/games/:mode/:section/inside-out-hub" element={<G><InsideOutHub /></G>} />
-        <Route path="/games/:mode/:section/control-panel-meltdown" element={<G><ControlPanelMeltdown /></G>} />
-        <Route path="/games/:mode/:section/anger-cool-down" element={<G><AngerCoolDown /></G>} />
-        <Route path="/games/:mode/:section/alarm-avalanche" element={<G><AlarmAvalanche /></G>} />
-        <Route path="/games/:mode/:section/chain-reaction-crisis" element={<G><ChainReactionCrisis /></G>} />
-        <Route path="/games/:mode/:section/puppy-wash" element={<G><PuppyWash /></G>} />
+        <Route path="/games/:mode/:section/fairy-dust" element={<Big><FairyDust /></Big>} />
+        <Route path="/games/:mode/:section/hades-river-styx" element={<Big><HadesRiverStyx /></Big>} />
+        <Route path="/games/:mode/:section/ursula-potions" element={<Big><UrsulaPotions /></Big>} />
+        <Route path="/games/:mode/:section/honey-hunt" element={<Big><HoneyHunt /></Big>} />
+        <Route path="/games/:mode/:section/inside-out-hub" element={<Big><InsideOutHub /></Big>} />
+        <Route path="/games/:mode/:section/control-panel-meltdown" element={<Big><ControlPanelMeltdown /></Big>} />
+        <Route path="/games/:mode/:section/anger-cool-down" element={<Big><AngerCoolDown /></Big>} />
+        <Route path="/games/:mode/:section/alarm-avalanche" element={<Big><AlarmAvalanche /></Big>} />
+        <Route path="/games/:mode/:section/chain-reaction-crisis" element={<Big><ChainReactionCrisis /></Big>} />
+        <Route path="/games/:mode/:section/puppy-wash" element={<Big><PuppyWash /></Big>} />
 
         {/* Educational games */}
-        <Route path="/games/:mode/:section/counting-garden" element={<G><CountingGarden /></G>} />
-        <Route path="/games/:mode/:section/colour-sort" element={<G><ColourSort /></G>} />
-        <Route path="/games/:mode/:section/abc-adventure" element={<G><ABCAdventure /></G>} />
-        <Route path="/games/:mode/:section/number-line" element={<G><NumberLine /></G>} />
-        <Route path="/games/:mode/:section/stack-bricks" element={<G><StackBricks /></G>} />
-        <Route path="/games/:mode/:section/odd-one-picks" element={<G><OddOnePicks /></G>} />
+        <Route path="/games/:mode/:section/counting-garden" element={<Big><CountingGarden /></Big>} />
+        <Route path="/games/:mode/:section/colour-sort" element={<Big><ColourSort /></Big>} />
+        <Route path="/games/:mode/:section/abc-adventure" element={<Big><ABCAdventure /></Big>} />
+        <Route path="/games/:mode/:section/number-line" element={<Big><NumberLine /></Big>} />
+        <Route path="/games/:mode/:section/stack-bricks" element={<Big><StackBricks /></Big>} />
+        <Route path="/games/:mode/:section/odd-one-picks" element={<Big><OddOnePicks /></Big>} />
 
         {/* Aesop's Fables — Games */}
-        <Route path="/games/:mode/:section/tortoise-hare-race" element={<G><TortoiseHareRace /></G>} />
+        <Route path="/games/:mode/:section/tortoise-hare-race" element={<Big><TortoiseHareRace /></Big>} />
 
         {/* Alice in Wonderland */}
-        <Route path="/games/:mode/:section/mad-hatter-tea-party" element={<G><MadHatterTeaParty /></G>} />
+        <Route path="/games/:mode/:section/mad-hatter-tea-party" element={<Big><MadHatterTeaParty /></Big>} />
 
         {/* Self-Care */}
-        <Route path="/games/:mode/:section/morning-routine" element={<G><MorningRoutine /></G>} />
-        <Route path="/games/:mode/:section/sparkle-teeth" element={<G><SparkleTeeth /></G>} />
-        <Route path="/games/:mode/:section/arthurs-lunchbox" element={<G><ArthursLunchbox /></G>} />
+        <Route path="/games/:mode/:section/morning-routine" element={<Big><MorningRoutine /></Big>} />
+        <Route path="/games/:mode/:section/sparkle-teeth" element={<Big><SparkleTeeth /></Big>} />
+        <Route path="/games/:mode/:section/arthurs-lunchbox" element={<Big><ArthursLunchbox /></Big>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -278,14 +231,12 @@ function AppRoutes() {
 }
 
 export default function App() {
-  const sessionTimer = useSessionTimer();
-
   return (
-    <SessionTimerContext.Provider value={sessionTimer}>
+    <SessionTimerProvider>
       <Suspense fallback={<Loading />}>
         <AppRoutes />
+        <StickerToast />
       </Suspense>
-      <sessionTimer.SessionTimerUI />
-    </SessionTimerContext.Provider>
+    </SessionTimerProvider>
   );
 }

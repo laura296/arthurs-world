@@ -4,6 +4,7 @@ import Sidekick from './Sidekick';
 import { playTap, playSuccess, playBoing, playSparkle, playStickerSound } from '../../hooks/useSound';
 import { useParticleBurst } from '../../components/ParticleBurst';
 import { useArthurPeek } from '../../components/ArthurPeek';
+import BackButton from '../../components/BackButton';
 
 export default function GameBoard({ theme, cards: initialCards, level, onWin, onBack }) {
   const [cards, setCards] = useState(initialCards);
@@ -157,33 +158,28 @@ export default function GameBoard({ theme, cards: initialCards, level, onWin, on
       />
 
       {/* Top bar: back + peek */}
-      <div className="relative z-20 flex items-center justify-between p-3">
-        <button
-          onClick={onBack}
-          className="w-11 h-11 bg-night/60 backdrop-blur-sm rounded-full flex items-center
-                     justify-center text-xl active:scale-90 transition-transform"
-        >
-          <span className="rotate-180">&#10140;</span>
-        </button>
+      <div className="relative z-20 flex items-center justify-end p-3">
+        <BackButton onBack={onBack} />
 
         <button
           onClick={handlePeek}
-          className={`w-11 h-11 bg-night/60 backdrop-blur-sm rounded-full flex items-center
+          className={`w-16 h-16 bg-night/60 backdrop-blur-sm rounded-full flex items-center
                      justify-center text-xl active:scale-90 transition-transform
                      ${peekActive ? 'ring-2 ring-sun' : ''}`}
-          title="Peek"
+          aria-label="Peek"
         >
           &#128065;
         </button>
       </div>
 
       {/* Card grid */}
-      <div className="relative z-10 flex-1 flex items-center justify-center p-3">
+      <div className="relative z-10 flex-1 min-h-0 flex items-center justify-center mx-4 mb-24" style={{ containerType: 'size' }}>
         <div
           data-memory-grid
-          className="grid gap-2 w-full max-w-lg"
+          className="grid gap-3"
           style={{
             gridTemplateColumns: `repeat(${level.cols}, 1fr)`,
+            width: `min(100cqw, ${(100 * level.cols) / Math.ceil(cards.length / level.cols)}cqh, 44rem)`,
           }}
         >
           {cards.map((card, i) => (

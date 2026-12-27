@@ -1,8 +1,12 @@
+import colors from 'tailwindcss/colors';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      spacing: { 13: '3.25rem', 15: '3.75rem', 18: '4.5rem' },
+      scale: { 115: '1.15' },
       fontFamily: {
         heading: ['"Fredoka One"', 'cursive'],
         body: ['"Baloo 2"', 'cursive'],
@@ -13,16 +17,17 @@ export default {
         navy: '#1e3a5f',
         sun: '#facc15',
         leaf: '#22c55e',
-        sky: '#38bdf8',
+        // Keep the full sky-50…950 scale: a bare string here would delete it
+        sky: { ...colors.sky, DEFAULT: '#38bdf8' },
         candy: '#ec4899',
         // Warm golden-hour palette
-        'aw-warm': 'var(--aw-bg-warm)',
-        'aw-gold': 'var(--aw-gold)',
-        'aw-amber': 'var(--aw-amber)',
-        'aw-forest': 'var(--aw-forest)',
-        'aw-sky': 'var(--aw-sky)',
-        'aw-wood': 'var(--aw-wood)',
-        'aw-cream': 'var(--aw-cream)',
+        'aw-warm': 'rgb(255 248 240 / <alpha-value>)',
+        'aw-gold': 'rgb(245 176 65 / <alpha-value>)',
+        'aw-amber': 'rgb(230 126 34 / <alpha-value>)',
+        'aw-forest': 'rgb(107 142 90 / <alpha-value>)',
+        'aw-sky': 'rgb(135 206 235 / <alpha-value>)',
+        'aw-wood': 'rgb(196 162 101 / <alpha-value>)',
+        'aw-cream': 'rgb(253 245 230 / <alpha-value>)',
       },
       boxShadow: {
         'aw': '0 4px 12px var(--aw-shadow)',
@@ -30,6 +35,7 @@ export default {
       },
       animation: {
         'spin-slow': 'spin-slow 3s linear infinite',
+        'fade-in': 'fadeIn 0.3s ease-out',
         'bounce-in': 'bounceIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)',
         'wiggle': 'wiggle 0.4s ease-in-out',
         'pop': 'pop 0.3s ease-out',

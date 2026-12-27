@@ -232,21 +232,13 @@ export default function BuildAScene() {
   // Active scene
   return (
     <div className="relative w-full h-full overflow-hidden">
-      {/* Back button */}
-      <button
-        onClick={handleBackToScenes}
-        className="absolute top-4 left-4 z-50 w-12 h-12 bg-night/60 backdrop-blur-sm
-                   rounded-full flex items-center justify-center text-2xl
-                   active:scale-90 transition-transform"
-      >
-        ◀️
-      </button>
+      <BackButton onBack={handleBackToScenes} />
 
       {/* Undo button */}
       {!isAnimating && undoStack.length > 0 && (
         <button
           onClick={handleUndo}
-          className="absolute top-4 right-4 z-50 w-12 h-12 bg-night/60 backdrop-blur-sm
+          className="absolute top-4 right-4 z-50 w-16 h-16 bg-night/60 backdrop-blur-sm
                      rounded-full flex items-center justify-center text-2xl
                      active:scale-90 transition-transform"
         >

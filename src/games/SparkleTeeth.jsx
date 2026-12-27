@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import BackButton from '../components/BackButton';
+import SayBubble from '../components/SayBubble';
 import ArthurBear from '../components/ArthurBear';
 import { playPop, playSuccess, playSparkle, playFanfare, playBoing } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
@@ -108,7 +109,7 @@ function ToothButton({ tooth, brushCount, onBrush, isTarget }) {
                   ${clean ? 'scale-95' : 'active:scale-90 cursor-pointer'}
                   ${isTarget && !clean ? 'animate-pulse ring-4 ring-sky-400/50' : ''}`}
       style={{
-        width: 80, height: 80,
+        width: '6.25rem', height: '6.25rem',
         background: clean
           ? 'linear-gradient(135deg, #dbeafe, #bfdbfe)'
           : `linear-gradient(135deg, ${tooth.color}, #fefce8)`,
@@ -121,7 +122,7 @@ function ToothButton({ tooth, brushCount, onBrush, isTarget }) {
       disabled={clean}
     >
       {/* Tooth emoji */}
-      <span className="text-3xl">{clean ? '✨' : '🦷'}</span>
+      <span className="text-6xl">{clean ? '✨' : '🦷'}</span>
 
       {/* Progress ring */}
       {!clean && brushCount > 0 && (
@@ -143,29 +144,24 @@ function ToothButton({ tooth, brushCount, onBrush, isTarget }) {
   );
 }
 
+const BRUSH_HINT = ['Brush my teeth!', 'Ooh, that tickles!', 'Keep going!', 'Halfway there!', 'So sparkly!', 'Last one!'];
+
 /* ── Arthur's mouth showing teeth state ── */
-function ArthurMouth({ cleanCount, total }) {
+function ArthurMouth({ cleanCount, total, talking }) {
   const ratio = cleanCount / total;
   const expression = ratio === 1 ? 'excited' : ratio > 0.5 ? 'happy' : 'curious';
 
   return (
     <div className="relative flex flex-col items-center">
-      <ArthurBear expression={expression} size={110} />
-
-      {/* Toothbrush hovering near Arthur */}
-      <div className="absolute -right-4 top-8 text-3xl"
-           style={{ animation: 'float 2s ease-in-out infinite', transform: 'rotate(-30deg)' }}>
-        🪥
-      </div>
-
-      {/* Speech */}
-      {cleanCount === 0 && (
-        <div className="absolute -top-2 left-0 bg-white rounded-xl px-3 py-1.5 shadow-lg
-                        text-sm font-heading text-sky-700 animate-bounce"
-             style={{ animation: 'pop-in 0.5s ease-out 1s both' }}>
-          Brush my teeth!
+      <div className="flex items-center gap-5">
+        <div className="relative">
+          <ArthurBear expression={expression} size={200} />
+          <div className="absolute -right-3 bottom-4" style={{ rotate: '-30deg' }}>
+            <span className="block text-6xl animate-float">🪥</span>
+          </div>
         </div>
-      )}
+        {talking && cleanCount < total && <SayBubble text={BRUSH_HINT[cleanCount]} />}
+      </div>
 
       {cleanCount > 0 && cleanCount < total && (
         <div className="mt-1 flex gap-0.5">
@@ -243,31 +239,14 @@ export default function SparkleTeeth() {
 
       {showIntro && <IntroOverlay onDone={() => setShowIntro(false)} />}
 
-      <div className="relative z-10 flex flex-col items-center justify-between h-full py-16 px-4">
-        {/* Title */}
-        <h2 className="font-heading text-sky-800/80 text-lg">
-          🪥 Sparkle Teeth
-        </h2>
+      <div className="relative z-10 flex flex-col items-center justify-between h-full py-5 landscape:py-3 px-4">
+        <div className="h-24 landscape:hidden" />
 
         {/* Arthur */}
-        <ArthurMouth cleanCount={cleanCount} total={TEETH.length} />
-
-        {/* Hint */}
-        {!isComplete && cleanCount > 0 && (
-          <p className="text-sm font-heading text-sky-700/60 animate-pulse">
-            {cleanCount === 1 ? '🪥 Keep going!' :
-             cleanCount === 3 ? '🦷 Halfway there!' :
-             cleanCount === 5 ? '✨ Last one!' :
-             '🪥 Brush brush brush!'}
-          </p>
-        )}
+        <ArthurMouth cleanCount={cleanCount} total={TEETH.length} talking={!showIntro} />
 
         {/* Teeth grid — top row and bottom row */}
         <div className="flex flex-col gap-3 w-full max-w-sm">
-          {/* Label */}
-          <p className="text-center text-xs font-heading text-sky-600/50">
-            {isComplete ? '✨ All sparkly!' : `Tap the glowing tooth!`}
-          </p>
 
           {/* Top row */}
           <div className="flex justify-center gap-3">

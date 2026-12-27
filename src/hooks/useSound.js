@@ -1,19 +1,9 @@
 import { useCallback, useRef } from 'react';
-
-const audioCtxRef = { current: null };
+import { getAudioCtx as getCtx } from '../lib/audio';
 
 /** Global mute flag — set by MuteByMode wrapper in App.jsx */
 let globalMuted = false;
 export function setGlobalMute(muted) { globalMuted = muted; window.__arthurMuted = muted; }
-
-function getCtx() {
-  if (!audioCtxRef.current) {
-    audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  const ctx = audioCtxRef.current;
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
 
 /** Play a quick synthesised tone */
 export function playTone(freq = 440, duration = 0.15, type = 'sine') {
@@ -23,7 +13,9 @@ export function playTone(freq = 440, duration = 0.15, type = 'sine') {
   const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.value = freq;
-  gain.gain.setValueAtTime(0.3, ctx.currentTime);
+  // 4ms attack: starting a tone at full volume makes an audible click
+  gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + Math.min(0.004, duration / 4));
   gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
   osc.connect(gain).connect(ctx.destination);
   osc.start();

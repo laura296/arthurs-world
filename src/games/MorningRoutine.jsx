@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import BackButton from '../components/BackButton';
+import SayBubble from '../components/SayBubble';
 import ArthurBear from '../components/ArthurBear';
 import { playPop, playSuccess, playBoing, playBuzz, playFanfare, playSparkle } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
@@ -58,7 +59,7 @@ function BedroomScene() {
         }} />
 
       {/* Wardrobe */}
-      <div className="absolute left-[5%] top-[20%] w-16 h-[55%] rounded-lg"
+      <div className="absolute left-0 top-[14%] w-[11%] h-[60%] rounded-lg"
         style={{
           background: 'linear-gradient(180deg, #8B6F47, #6B5135)',
           boxShadow: '2px 2px 8px rgba(0,0,0,0.2)',
@@ -114,16 +115,16 @@ function ClothingItem({ item, onTap, disabled, dressed, wrong }) {
       style={{
         background: dressed
           ? '#e5e7eb'
-          : `linear-gradient(135deg, ${item.color}30, ${item.color}15)`,
+          : `linear-gradient(135deg, #fffaf0, ${item.color}55)`,
         border: `3px solid ${dressed ? '#d1d5db' : item.color}50`,
         boxShadow: dressed ? 'none' : `0 4px 12px ${item.color}25`,
         touchAction: 'none',
-        minWidth: 80,
-        minHeight: 80,
+        minWidth: '6rem',
+        minHeight: '6rem',
       }}
       disabled={disabled || dressed}
     >
-      <span className="text-4xl">{item.emoji}</span>
+      <span className="text-6xl">{item.emoji}</span>
       {dressed && (
         <span className="absolute top-1 right-1 text-lg">✅</span>
       )}
@@ -132,32 +133,29 @@ function ClothingItem({ item, onTap, disabled, dressed, wrong }) {
 }
 
 /* ── Arthur in various states of dress ── */
-function ArthurDressing({ dressedItems }) {
+const NEXT_HINT = ['What goes on first?', 'Now what?', 'What goes on next?', 'Nearly there!', 'Almost dressed!', 'Last one!'];
+
+function ArthurDressing({ dressedItems, talking }) {
   const count = dressedItems.length;
   const expression = count === CLOTHES.length ? 'excited' : count > 3 ? 'happy' : 'curious';
 
   return (
-    <div className="relative flex flex-col items-center">
-      <ArthurBear expression={expression} size={120} />
+    <div className="flex flex-col items-center">
+      <div className="flex items-center gap-5">
+        <ArthurBear expression={expression} size={200} />
+        {talking && count < CLOTHES.length && <SayBubble text={NEXT_HINT[count]} />}
+      </div>
 
       {/* Show dressed items stacked on Arthur */}
-      <div className="flex flex-wrap justify-center gap-1 mt-2 max-w-[160px]">
+      <div className="flex flex-wrap justify-center gap-1 mt-2 max-w-md">
         {dressedItems.map((item, i) => (
-          <span key={item.id} className="text-2xl"
+          <span key={item.id} className="text-4xl"
             style={{ animation: `pop-in 0.4s cubic-bezier(0.34,1.56,0.64,1) ${i * 0.1}s both` }}>
             {item.emoji}
           </span>
         ))}
       </div>
 
-      {/* Speech bubble hint */}
-      {count === 0 && (
-        <div className="absolute -top-2 right-0 bg-white rounded-xl px-3 py-1.5 shadow-lg
-                        text-sm font-heading text-amber-700 animate-bounce"
-             style={{ animation: 'pop-in 0.5s ease-out 1s both' }}>
-          What goes on first?
-        </div>
-      )}
     </div>
   );
 }
@@ -213,28 +211,17 @@ export default function MorningRoutine() {
 
       {showIntro && <IntroOverlay onDone={() => setShowIntro(false)} />}
 
-      <div className="relative z-10 flex flex-col items-center justify-between h-full py-16 px-4">
+      <div className="relative z-10 flex flex-col items-center justify-between h-full py-5 landscape:py-3 px-4">
         {/* Title */}
         <h2 className="font-heading text-amber-800/80 text-lg">
           👕 Getting Dressed
         </h2>
 
         {/* Arthur in the middle */}
-        <ArthurDressing dressedItems={dressedItems} />
-
-        {/* Hint about what's next */}
-        {!isComplete && nextOrder > 0 && (
-          <p className="text-sm font-heading text-amber-700/60 animate-pulse">
-            {nextOrder === 1 ? '🧦 Now what?' :
-             nextOrder === 2 ? '👕 What goes on next?' :
-             nextOrder === 3 ? '👖 Nearly there!' :
-             nextOrder === 4 ? '🧥 Almost dressed!' :
-             '👟 Last one!'}
-          </p>
-        )}
+        <ArthurDressing dressedItems={dressedItems} talking={!showIntro} />
 
         {/* Clothing choices */}
-        <div className="grid grid-cols-3 gap-3 w-full max-w-sm">
+        <div className="grid grid-cols-3 gap-4 w-full max-w-md landscape:grid-cols-6 landscape:max-w-3xl">
           {shuffledClothes.map(item => (
             <ClothingItem
               key={item.id}

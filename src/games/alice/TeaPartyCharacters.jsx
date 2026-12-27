@@ -26,7 +26,7 @@ export function MadHatter({ reaction = 'idle', className = '' }) {
           : 'hatter-idle 3s ease-in-out infinite',
       }}
     >
-      <svg width="120" height="180" viewBox="0 0 120 180">
+      <svg className="w-36 h-56 landscape:w-24 landscape:h-36" viewBox="0 0 120 180">
         {/* Hat — bounces off head when celebrating */}
         <g
           style={{
@@ -170,7 +170,7 @@ export function MarchHare({ reaction = 'idle', className = '' }) {
           : 'hare-doze 4s ease-in-out infinite',
       }}
     >
-      <svg width="80" height="130" viewBox="0 0 80 130">
+      <svg className="w-28 h-44 landscape:w-20 landscape:h-32" viewBox="0 0 80 130">
         {/* Ears — long, floppy */}
         <path d="M28 45 Q22 10 30 5 Q35 2 35 30" fill="#D4A574" stroke="#8B6914" strokeWidth="1" />
         <path d="M32 35 Q28 15 33 8" fill="#F1948A" opacity="0.3" />
@@ -245,7 +245,7 @@ export function Dormouse({ reaction = 'idle', className = '' }) {
 
   return (
     <div className={`select-none ${className}`}>
-      <svg width="70" height="60" viewBox="0 0 70 60">
+      <svg className="w-24 h-20" viewBox="0 0 70 60">
         {/* Teapot body */}
         <ellipse cx="35" cy="38" rx="28" ry="18" fill="#D4A574" />
         <ellipse cx="35" cy="38" rx="28" ry="18" fill="none" stroke="#8B6914" strokeWidth="1" />

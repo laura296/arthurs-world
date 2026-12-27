@@ -6,6 +6,7 @@ import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
 import { useCelebration } from '../components/CelebrationOverlay';
 import { useLevelProgression } from '../hooks/useLevelProgression';
+import { rem } from '../lib/rem';
 
 /* ── Level definitions ── */
 const LEVELS = [
@@ -52,7 +53,7 @@ function NumberScene() {
       {[1, 2, 3, 4, 5].map(n => (
         <div key={n} className="absolute opacity-10 font-heading text-7xl text-blue-900"
           style={{
-            left: `${10 + n * 18}%`, top: `${5 + (n % 3) * 8}%`,
+            left: `${n * 17 - 10}%`, top: `${30 + (n % 3) * 22}%`,
             animation: `seed-float ${4 + n}s ease-in-out ${n * 0.5}s infinite`,
           }}>{n}</div>
       ))}
@@ -65,7 +66,7 @@ function NumBtn({ num, state, onTap, delay = 0, size = 'normal' }) {
   const colors = ['', '#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8',
                   '#8b5cf6', '#ec4899', '#14b8a6', '#f43f5e', '#6366f1'];
   const color = colors[num % 11] || colors[num % 10 || 1];
-  const w = size === 'large' ? 80 : 64;
+  const w = size === 'large' ? 132 : 100;
 
   return (
     <button onPointerDown={() => onTap(num)}
@@ -75,7 +76,7 @@ function NumBtn({ num, state, onTap, delay = 0, size = 'normal' }) {
         ${state === 'done' ? 'opacity-30 scale-90' : ''}
         ${!state ? 'active:scale-90 border-white/60' : ''}`}
       style={{
-        width: w, height: w,
+        width: rem(w), height: rem(w),
         background: state === 'correct' ? 'linear-gradient(135deg, #86efac, #22c55e)'
           : state === 'wrong' ? 'linear-gradient(135deg, #fca5a5, #ef4444)'
           : state === 'done' ? '#e5e7eb'
@@ -84,8 +85,8 @@ function NumBtn({ num, state, onTap, delay = 0, size = 'normal' }) {
         touchAction: 'none',
         animation: `pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s both`,
       }}>
-      <span className="text-2xl font-heading text-white drop-shadow-md">
-        {state === 'correct' ? '✓' : state === 'wrong' ? '✗' : num}
+      <span className="text-5xl font-heading text-white drop-shadow-md">
+        {state === 'correct' ? '✓' : num}
       </span>
     </button>
   );
@@ -134,24 +135,17 @@ function SequenceLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
-      <div className="relative z-10 pt-16 text-center">
-        <h2 className="font-heading text-blue-900 text-xl">{level.title}</h2>
-        <p className="text-blue-800/60 text-sm font-heading mt-1">Tap {start}, {start + 1}, {start + 2}...</p>
+      <div className="relative z-10 pt-6 text-center">
+        <h2 className="font-heading text-blue-900 text-3xl">{level.title}</h2>
+        <p className="text-blue-800/60 text-xl font-heading mt-1">Tap {start}, {start + 1}, {start + 2}...</p>
       </div>
 
       {/* Number line display */}
       <div className="relative z-10 flex justify-center gap-1 px-4 mt-4 flex-wrap">
         {numbers.map(n => (
-          <div key={n} className={`w-10 h-10 rounded-xl flex items-center justify-center font-heading text-lg border-2 transition-all ${
+          <div key={n} className={`w-14 h-14 rounded-xl flex items-center justify-center font-heading text-lg border-2 transition-all ${
             completed.includes(n) ? 'bg-green-100 border-green-400 text-green-700'
               : n === nextExpected ? 'bg-amber-50 border-amber-400 text-amber-400 animate-pulse'
               : 'bg-white/50 border-gray-200 text-gray-300'
@@ -163,7 +157,7 @@ function SequenceLevel({ level, onComplete, onBack }) {
 
       {/* Shuffled buttons */}
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 pb-8">
-        <div className="flex gap-2 flex-wrap justify-center max-w-lg">
+        <div className="flex gap-4 flex-wrap justify-center max-w-2xl">
           {shuffled.map((num, i) => (
             <NumBtn key={num} num={num} delay={i * 0.05}
               state={completed.includes(num) ? 'done' : wrongNum === num ? 'wrong' : null}
@@ -245,21 +239,14 @@ function MissingLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-blue-800 text-sm border border-white/40">⭐ {score}</div>
 
-      <div className="relative z-10 pt-16 text-center">
-        <h2 className="font-heading text-blue-900 text-xl">❓ {level.title}</h2>
-        <p className="text-blue-800/60 text-sm font-heading mt-1">Find the missing number!</p>
+      <div className="relative z-10 pt-6 text-center">
+        <h2 className="font-heading text-blue-900 text-3xl">❓ {level.title}</h2>
+        <p className="text-blue-800/60 text-xl font-heading mt-1">Find the missing number!</p>
       </div>
 
       {/* Number sequence with gap */}
@@ -362,20 +349,13 @@ function NextBeforeLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-blue-800 text-sm border border-white/40">⭐ {score}</div>
 
-      <div className="relative z-10 pt-16 text-center">
-        <h2 className="font-heading text-blue-900 text-xl">{level.title}</h2>
+      <div className="relative z-10 pt-6 text-center">
+        <h2 className="font-heading text-blue-900 text-3xl">{level.title}</h2>
       </div>
 
       {/* Show the number with arrow */}
@@ -466,18 +446,11 @@ function SkipCountLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
-      <div className="relative z-10 pt-16 text-center">
-        <h2 className="font-heading text-blue-900 text-xl">{level.title}</h2>
-        <p className="text-blue-800/60 text-sm font-heading mt-1">Tap {start}, {start + step}, {start + step * 2}...</p>
+      <div className="relative z-10 pt-6 text-center">
+        <h2 className="font-heading text-blue-900 text-3xl">{level.title}</h2>
+        <p className="text-blue-800/60 text-xl font-heading mt-1">Tap {start}, {start + step}, {start + step * 2}...</p>
       </div>
 
       <div className="relative z-10 flex justify-center gap-1 px-4 mt-4 flex-wrap">
@@ -491,7 +464,7 @@ function SkipCountLevel({ level, onComplete, onBack }) {
       </div>
 
       <div className="relative z-10 flex-1 flex items-center justify-center px-4 pb-8">
-        <div className="flex gap-2 flex-wrap justify-center max-w-lg">
+        <div className="flex gap-4 flex-wrap justify-center max-w-2xl">
           {shuffled.map((num, i) => (
             <NumBtn key={num} num={num} delay={i * 0.05}
               state={completed.includes(num) ? 'done' : wrongNum === num ? 'wrong' : null}
@@ -554,20 +527,13 @@ function BiggerLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-blue-800 text-sm border border-white/40">⭐ {score}</div>
 
-      <div className="relative z-10 pt-16 text-center">
-        <h2 className="font-heading text-blue-900 text-xl">📏 Which is BIGGER?</h2>
+      <div className="relative z-10 pt-6 text-center">
+        <h2 className="font-heading text-blue-900 text-3xl">📏 Which is BIGGER?</h2>
       </div>
 
       <div className="relative z-10 flex-1 flex items-center justify-center gap-6 px-4">

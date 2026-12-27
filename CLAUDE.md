@@ -17,7 +17,7 @@ A children's iPad PWA for a child aged ~3.5. Arthur is pre-literate — no text-
 src/
   App.jsx              # All routes (54+), lazy-loaded with Suspense
   index.css            # Tailwind layers + all @keyframes
-  pages/               # Hub/navigation (ModePicker, SectionPicker, GameGrid, DisneyHub)
+  pages/               # Hub/navigation (Home, GameGrid, DisneyHub, StickerBook)
   games/               # Interactive games (BubblePop, FeedAnimals, PopCritters, etc.)
   stories/             # Storybooks (fairy tales, Kipling, Disney, Ellie)
   components/          # Shared UI (ArthurBear, BackButton, PageTransition, etc.)
@@ -27,7 +27,7 @@ src/
   contexts/            # SectionContext (provides theme per route)
   hooks/               # useSound, useAmbient, useAnimalSounds, useNarration, useCanvas
   data/                # games.js (85+ items), sectionThemes.js, colouringPages.js, videoData.js
-  lib/                 # imageGen.js, imageCache.js
+  lib/                 # audio, navigation, quietMode, recents, stickers, winSticker, rem
 
 public/
   audio/               # MP3 narration organised by story (10-15 files each)
@@ -75,7 +75,7 @@ public/assets/
 - `sky: #38bdf8` — cyan
 - `candy: #ec4899` — pink
 
-**Warm palette** (CSS vars in `:root` + Tailwind `aw-*` tokens — active on ModePicker + SectionPicker):
+**Warm palette** (CSS vars in `:root` + Tailwind `aw-*` tokens — active on Home and across the hub):
 ```css
 --aw-bg-warm: #FFF8F0;    /* Tailwind: bg-aw-warm */
 --aw-gold: #F5B041;        /* Tailwind: text-aw-gold, bg-aw-gold */
@@ -103,8 +103,7 @@ Access via `useSection()` hook from `SectionContext`.
 ## Navigation Flow
 
 ```
-/ → ModePicker (Quiet / Noisy / All)
-  → /games/:mode → SectionPicker (7 sections)
+/ → Home (section cards, recently played, sun/moon quiet toggle, sticker book)
     → /games/:mode/:section → GameGrid (items for that section)
       → /games/:mode/:section/:gameId → Individual game/story
 ```
@@ -166,7 +165,7 @@ When adding new content: add an entry to games.js, create the component, add a l
 
 - All audio is **Web Audio API synthesised** — no audio file dependencies for sound effects
 - `src/hooks/useSound.js` exports individual functions: `playPop()`, `playBoing()`, `playSuccess()`, `playCelebrate()`, etc.
-- Global mute via `setGlobalMute()` — respects Quiet mode from ModePicker
+- Global mute via `setGlobalMute()` — respects the sun/moon quiet toggle on Home (`src/lib/quietMode.js`); `:mode` in the URL is `quiet` or `all`
 - Section-specific tap sounds: `playSectionTap(section)`
 - Instrument sounds: `playPiano()`, `playHarp()`, `playDrum()`, `playXylophone()`
 - Sticker sounds: `playStickerSound(soundId)` with 16 variants
@@ -204,11 +203,33 @@ When adding new content: add an entry to games.js, create the component, add a l
 
 ### Warm Scene Components
 
-- `GoldenHourScene` (`src/components/scenes/GoldenHourScene.jsx`): SVG golden-hour background with amber sky, rolling green hills, fireflies. Used on ModePicker and SectionPicker.
+- `GoldenHourScene` (`src/components/scenes/GoldenHourScene.jsx`): SVG golden-hour background with amber sky, rolling green hills, fireflies. Warm hub background.
 - `NightSkyScene` remains for quiet/night-themed contexts
 
 ## Fonts
 
-- **Headings**: Fredoka One (Google Fonts) — `font-heading`
-- **Body**: Baloo 2 wght 400/600/800 (Google Fonts) — `font-body`
-- Loaded via `<link>` in `index.html`
+- **Headings**: Fredoka One (self-hosted, so it works offline) — `font-heading`
+- **Body**: Baloo 2 wght 400/600/800 (self-hosted) — `font-body`
+- Imported in `src/main.jsx`
+
+## Shared Building Blocks
+
+- **`aw-big`**: `App.jsx` wraps game routes in `Big`, which raises the root font size with the screen. Size game UI in Tailwind units or `rem(px)` (`src/lib/rem.js`), never raw `px`, or it stays tiny on an iPad.
+- **`BackButton`**: fixed top-left, 76px. Keep other controls clear of it (`left-28` or further in). It goes to `parentPath()`.
+- **`SayBubble`**: a speech bubble that is also spoken. Use it for any instruction; Arthur can't read.
+- **Rewards**: `useCelebration()` awards a sticker by itself. Games with their own win screen call `winSticker()`, shown by `StickerToast`.
+- **`PictureCard`**: the big picture button used in the hub and pickers.
+- **Never define a wrapper component inside a hook or render** (e.g. a "shake" wrapper): it remounts its children and wipes the game's state.
+
+## Storybook Theatre
+
+Books without painted pages set `theatre: '<id>'` and are drawn live from `src/components/theatre/`: `casting.js` lists each page's backdrop, actors and props; `cast.jsx` draws the actors, `Prop.jsx` the props, `Stage.jsx` the places. The sticker book uses the same actors.
+SVG rule: put placement in the `transform` attribute of a parent `<g>` and the animation class on an inner element.
+
+## Inside Out Games
+
+`src/games/inside-out/HeadquartersGame.jsx` runs a list of steps (`hunt`, `cool`, `pop`). Each game file is only its steps. Nothing is timed and nothing can be lost.
+
+## Images in the Build
+
+PNG masters in `public/images` stay in the repo, but `vite.config.js` drops any that have a WebP twin from `dist`.

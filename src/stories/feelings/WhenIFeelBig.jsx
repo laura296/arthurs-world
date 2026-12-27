@@ -3,7 +3,7 @@ import StoryBook from '../../components/StoryBook';
 
 const storyData = {
   title: 'When I Feel Big',
-  audioDir: '/arthurs-world/audio/when-i-feel-big',
+  theatre: 'when-i-feel-big', // drawn cast and backdrops: components/theatre/casting.js
   pages: [
     // ── Page 1: Little Bear, Big Feelings ──
     {

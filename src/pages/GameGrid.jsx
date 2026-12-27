@@ -1,161 +1,98 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useRef, useEffect } from 'react';
-import games from '../data/games';
+import { useEffect, useRef, useState } from 'react';
+import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import BackButton from '../components/BackButton';
+import PictureCard from '../components/PictureCard';
 import SectionBackground from '../components/backgrounds/SectionBackground';
-import TiltCard from '../components/TiltCard';
-import { playSectionTap } from '../hooks/useSound';
+import Cover from '../components/theatre/Cover';
+import games from '../data/games';
+import { SECTIONS } from '../data/sections';
 import { useAmbient } from '../hooks/useAmbient';
-import { SECTION_THEMES } from '../data/sectionThemes';
-
-const sectionMeta = {
-  games:   { emoji: '🎮', label: 'Games' },
-  art:     { emoji: '🎨', label: 'Art' },
-  books:   { emoji: '📚', label: 'Books' },
-  music:   { emoji: '🎵', label: 'Music' },
-  videos:  { emoji: '📺', label: 'Videos' },
-};
-
-/** Map section animationVibe to a Tailwind animation class */
-const vibeAnimation = {
-  bouncy: 'animate-spring-in',
-  smooth: 'animate-smooth-in',
-  painterly: 'animate-gentle-in',
-  gentle: 'animate-gentle-in',
-  rhythmic: 'animate-rhythmic-in',
-};
+import { sayLabel } from '../hooks/useNarration';
+import { playSectionTap } from '../hooks/useSound';
+import { rememberGame } from '../lib/recents';
 
 /** Group games by their `group` field, preserving insertion order */
-function groupGames(filtered) {
-  const hasGroups = filtered.some(g => g.group);
-  if (!hasGroups) return [{ group: null, items: filtered }];
-
-  const groups = [];
-  const seen = new Set();
-  for (const game of filtered) {
-    const key = game.group || '__ungrouped';
-    if (!seen.has(key)) {
-      seen.add(key);
-      groups.push({ group: key === '__ungrouped' ? null : key, items: [] });
-    }
-    groups.find(g => (g.group || '__ungrouped') === key).items.push(game);
-  }
-  return groups;
+function groupGames(items) {
+  const groups = new Map();
+  for (const g of items) groups.set(g.group, [...(groups.get(g.group) || []), g]);
+  return [...groups];
 }
 
+const scrollPositions = {}; // coming back from a book returns to that shelf, not the top
+
+/** Every game, book, song or video in one section, as big picture cards. */
 export default function GameGrid() {
   const { mode, section } = useParams();
   const navigate = useNavigate();
+  const scrollRef = useRef(null);
+  const [more, setMore] = useState(false);
+  const meta = SECTIONS.find(s => s.id === section);
 
   useAmbient(section);
 
-  const filtered = games.filter(g => g.category === section);
-  const meta = sectionMeta[section] || { emoji: '', label: section };
-  const theme = SECTION_THEMES[section];
-  const anim = vibeAnimation[theme?.animationVibe] || 'animate-spring-in';
-  const groups = groupGames(filtered);
-  const hasMultipleGroups = groups.length > 1;
-
-  const scrollRef = useRef(null);
-  const [showScrollHint, setShowScrollHint] = useState(false);
-
   useEffect(() => {
     const el = scrollRef.current;
-    if (!el) return;
-    const check = () => setShowScrollHint(el.scrollHeight > el.clientHeight + 40 && el.scrollTop < el.scrollHeight - el.clientHeight - 40);
+    if (!el) return undefined;
+    el.scrollTop = scrollPositions[section] || 0;
+    const check = () => {
+      scrollPositions[section] = el.scrollTop;
+      setMore(el.scrollTop < el.scrollHeight - el.clientHeight - 60);
+    };
     check();
     el.addEventListener('scroll', check, { passive: true });
     return () => el.removeEventListener('scroll', check);
-  }, [filtered]);
+  }, [section]);
 
-  let globalIdx = 0;
+  if (!meta) return <Navigate to="/" replace />;
+
+  const groups = groupGames(games.filter(g => g.category === section));
 
   return (
-    <div ref={scrollRef} className="relative w-full h-full bg-night overflow-y-auto no-scrollbar">
+    <div className="relative w-full h-full bg-night overflow-hidden">
       <SectionBackground section={section} />
       <BackButton />
 
-      <div className="relative z-10 p-6 pt-20">
-        <h2 className={`text-3xl font-heading text-sun text-center mb-6 drop-shadow ${anim}`}>
-          {meta.emoji} {meta.label}
-        </h2>
+      <div ref={scrollRef} className="relative z-10 h-full overflow-y-auto no-scrollbar px-6"
+           style={{ paddingTop: 'max(22px, env(safe-area-inset-top))' }}>
+        <h1 className="h-[68px] flex items-center justify-center font-heading text-5xl text-white animate-spring-in"
+            style={{ textShadow: `0 4px 0 ${meta.rim}, 0 8px 18px rgba(43,22,80,0.45)` }}>
+          {meta.label}
+        </h1>
 
-        <div className="max-w-md mx-auto pb-8">
-          {groups.map((grp, gi) => {
-            const startIdx = globalIdx;
-            return (
-              <div key={gi}>
-                {/* Group header — only when section has multiple groups */}
-                {hasMultipleGroups && grp.group && (
-                  <div className={`flex items-center gap-2 mb-3 ${gi > 0 ? 'mt-6' : ''} ${anim}`}
-                    style={{ animationDelay: `${startIdx * 0.06}s`, animationFillMode: 'backwards' }}
-                  >
-                    <div className="h-px flex-1 bg-white/15" />
-                    <span className="text-sm font-heading text-white/60 px-2">{grp.group}</span>
-                    <div className="h-px flex-1 bg-white/15" />
-                  </div>
-                )}
-
-                {/* Cards grid */}
-                <div className="grid grid-cols-2 gap-4">
-                  {grp.items.map((game) => {
-                    const idx = globalIdx++;
-                    return (
-                      <TiltCard
-                        key={game.id}
-                        onClick={() => {
-                          playSectionTap(section);
-                          if (game.external) {
-                            window.open(game.external, '_blank');
-                          } else {
-                            navigate(`/games/${mode}/${section}/${game.path}`);
-                          }
-                        }}
-                        className={`game-card tap-ripple overflow-hidden bg-gradient-to-br ${game.bg} flex flex-col items-center
-                                   justify-center gap-2 min-h-[120px] ${anim} rounded-3xl
-                                   ${game.cover ? 'p-0' : 'p-5'}`}
-                        style={{
-                          animationDelay: `${idx * 0.06}s`,
-                          animationFillMode: 'backwards',
-                          borderBottom: `3px solid ${theme?.palette?.primary || '#fff'}`,
-                        }}
-                      >
-                        {game.cover ? (
-                          <div className="relative w-full h-full min-h-[160px] flex flex-col items-center justify-center">
-                            <img
-                              src={game.cover}
-                              alt=""
-                              className="absolute inset-0 w-full h-full object-cover"
-                              onError={(e) => { e.target.style.display = 'none'; }}
-                            />
-                            <div className="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-black/70 to-transparent p-3">
-                              <span className="text-sm font-heading text-white drop-shadow leading-tight">
-                                {game.title}
-                              </span>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <span className="text-5xl">{game.emoji}</span>
-                            <span className="text-lg font-heading text-white drop-shadow">{game.title}</span>
-                          </>
-                        )}
-                      </TiltCard>
-                    );
-                  })}
-                </div>
+        <div className="max-w-6xl mx-auto pb-28">
+          {groups.map(([group, items]) => (
+            <section key={group || 'all'} className="mt-7">
+              {groups.length > 1 && (
+                <h2 className="mb-4 w-fit rounded-full bg-[#fffaf0]/90 px-6 py-2 font-heading text-xl text-amber-900 shadow-aw">{group}</h2>
+              )}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
+                {items.map((game, i) => (
+                  <PictureCard key={game.id} label={game.title} rim={meta.rim} delay={Math.min(i, 8) * 0.04}
+                    labelClass="text-xl" className="aspect-square"
+                    onClick={() => {
+                      playSectionTap(section);
+                      sayLabel(game.title);
+                      rememberGame(game.id);
+                      navigate(`/games/${mode}/${section}/${game.path}`);
+                    }}>
+                    <Cover game={game} />
+                  </PictureCard>
+                ))}
               </div>
-            );
-          })}
+            </section>
+          ))}
         </div>
       </div>
 
-      {showScrollHint && (
-        <div className="fixed bottom-4 left-0 right-0 z-30 flex justify-center pointer-events-none">
-          <div className="bg-white/30 backdrop-blur-sm rounded-full px-4 py-2 animate-bounce">
-            <span className="text-2xl">👇</span>
-          </div>
-        </div>
+      {more && (
+        <button aria-label="See more"
+          onClick={() => scrollRef.current.scrollBy({ top: scrollRef.current.clientHeight * 0.7, behavior: 'smooth' })}
+          className="aw-chunky absolute bottom-6 right-6 z-30 w-20 h-20 rounded-full bg-aw-amber text-white border-4 border-white
+                     shadow-aw-lg flex items-center justify-center">
+          <svg viewBox="0 0 24 24" className="w-11 h-11 aw-bob" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5.5 9 12 15.5 18.5 9" />
+          </svg>
+        </button>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import FarmScene from '../components/scenes/FarmScene';
 import { Cow, Pig, Chicken, Horse, Sheep, Goat } from '../components/animals';
@@ -71,7 +72,7 @@ function AnimalDisplay({ animal, size }) {
   }
   // woodland animals use className
   return (
-    <div style={{ width: size, height: size }}>
+    <div style={{ width: rem(size), height: rem(size) }}>
       <Component className="w-full h-full" />
     </div>
   );
@@ -238,7 +239,7 @@ export default function FeedAnimals() {
       <BackButton />
 
       {/* ── Round badge (top-left) ── */}
-      <div className="absolute top-4 left-16 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border-2 border-white/50">
+      <div className="absolute top-4 left-28 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border-2 border-white/50">
         <span className="text-lg font-heading text-amber-800">
           Round {round + 1}
         </span>
@@ -308,7 +309,7 @@ export default function FeedAnimals() {
                     : '',
           }}
         >
-          <AnimalDisplay animal={animal} size={animalSize} />
+          <AnimalDisplay animal={animal} size={animalSize * 1.6} />
         </button>
 
         {/* Eating indicator */}
@@ -342,14 +343,14 @@ export default function FeedAnimals() {
                            : 'active:scale-90 hover:bg-white/90'
                          }`}
               style={{
-                width: choiceCount <= 3 ? 96 : choiceCount === 4 ? 80 : 72,
-                height: choiceCount <= 3 ? 96 : choiceCount === 4 ? 80 : 72,
-                fontSize: choiceCount <= 3 ? '3rem' : choiceCount === 4 ? '2.5rem' : '2.2rem',
+                width: rem(choiceCount <= 3 ? 116 : choiceCount === 4 ? 92 : 80),
+                height: rem(choiceCount <= 3 ? 116 : choiceCount === 4 ? 92 : 80),
+                fontSize: choiceCount <= 3 ? '4.25rem' : choiceCount === 4 ? '3.4rem' : '3rem',
                 animationDelay: `${i * 0.1}s`,
                 animationFillMode: 'backwards',
               }}
             >
-              {wrongPick === food ? '❌' : food}
+              {food}
             </button>
           ))}
         </div>

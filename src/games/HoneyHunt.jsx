@@ -3,6 +3,8 @@ import BackButton from '../components/BackButton';
 import { playPop, playSuccess, playBoing, playBuzz } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { rem } from '../lib/rem';
+import { winSticker } from '../lib/winSticker';
 
 const HONEY_COLORS = ['#fbbf24', '#f59e0b', '#d97706', '#b45309'];
 const POOH_QUOTES = [
@@ -21,7 +23,7 @@ function InkTree({ x, height = 160, flip = false }) {
     <svg
       className="absolute bottom-0 select-none pointer-events-none"
       style={{ left: `${x}%`, transform: flip ? 'scaleX(-1)' : undefined }}
-      width="80" height={height} viewBox="0 0 80 160"
+      width="80" height={rem(height)} viewBox="0 0 80 160"
     >
       <rect x="35" y="80" width="10" height="80" fill="#5c3a1e" rx="3" opacity="0.6" />
       <ellipse cx="40" cy="55" rx="35" ry="45" fill="#3d6b3d" opacity="0.35" />
@@ -45,7 +47,7 @@ function PoohBear({ reaction, honeyLevel }) {
           : 'pooh-idle 3s ease-in-out infinite',
       }}
     >
-      <svg width="90" height="110" viewBox="0 0 90 110">
+      <svg className="w-36 h-44" viewBox="0 0 90 110">
         {/* Body */}
         <ellipse cx="45" cy="58" rx="28" ry="30" fill="#e8c97a" stroke="#6b4c2a" strokeWidth="1.5" />
         {/* Red shirt */}
@@ -89,7 +91,7 @@ function PoohBear({ reaction, honeyLevel }) {
 // ── SVG Honey Pot (falling item) ──
 function HoneyPotItem({ size }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40">
+    <svg width={rem(rem(size))} height={rem(rem(size))} viewBox="0 0 40 40">
       <path d="M10 12 Q10 6 20 6 Q30 6 30 12 L32 32 Q32 38 20 38 Q8 38 8 32Z"
         fill="#d4943a" stroke="#6b4c2a" strokeWidth="1.2" />
       <rect x="12" y="8" width="16" height="22" rx="2" fill="#e8a848" opacity="0.5" />
@@ -102,7 +104,7 @@ function HoneyPotItem({ size }) {
 // ── SVG Golden Honeycomb ──
 function HoneycombItem({ size }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40" style={{ filter: 'drop-shadow(0 0 6px #fbbf24)' }}>
+    <svg width={rem(rem(size))} height={rem(rem(size))} viewBox="0 0 40 40" style={{ filter: 'drop-shadow(0 0 6px #fbbf24)' }}>
       {/* Hexagon shape */}
       <polygon points="20,4 34,12 34,28 20,36 6,28 6,12"
         fill="#fbbf24" stroke="#d97706" strokeWidth="1.5" />
@@ -117,7 +119,7 @@ function HoneycombItem({ size }) {
 function BeeItem({ size }) {
   const wingPhase = Date.now() * 0.02;
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40">
+    <svg width={rem(rem(size))} height={rem(rem(size))} viewBox="0 0 40 40">
       {/* Wings */}
       <ellipse cx="14" cy="14" rx="8" ry="5"
         fill="rgba(200,220,255,0.6)" stroke="#8cb4d9" strokeWidth="0.5"
@@ -145,7 +147,7 @@ function BeeItem({ size }) {
 // ── SVG Piglet (rare bonus) ──
 function PigletItem({ size }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 40 40">
+    <svg width={rem(rem(size))} height={rem(rem(size))} viewBox="0 0 40 40">
       {/* Body */}
       <ellipse cx="20" cy="24" rx="14" ry="12" fill="#f9a8c9" stroke="#c4628e" strokeWidth="1.2" />
       {/* Shirt stripes */}
@@ -181,15 +183,15 @@ function HoneyDropEl({ drop, onCatch }) {
       style={{
         left: drop.x + wobble - drop.size / 2,
         top: drop.y - drop.size / 2,
-        width: drop.size,
+        width: rem(drop.size * 1.35),
         height: drop.size,
         transform: `rotate(${rotation}deg)`,
       }}
     >
-      {drop.type === 'honey' && <HoneyPotItem size={drop.size} />}
-      {drop.type === 'golden-honey' && <HoneycombItem size={drop.size} />}
-      {drop.type === 'bee' && <BeeItem size={drop.size} />}
-      {drop.type === 'piglet' && <PigletItem size={drop.size} />}
+      {drop.type === 'honey' && <HoneyPotItem size={drop.size * 1.35} />}
+      {drop.type === 'golden-honey' && <HoneycombItem size={drop.size * 1.35} />}
+      {drop.type === 'bee' && <BeeItem size={drop.size * 1.35} />}
+      {drop.type === 'piglet' && <PigletItem size={drop.size * 1.35} />}
     </div>
   );
 }
@@ -383,6 +385,9 @@ export default function HoneyHunt() {
     };
   }, [dims.h, phase]);
 
+  // However the round ends, Arthur wins a friend
+  useEffect(() => { if (phase === 'gameOver') winSticker(); }, [phase]);
+
   // Pooh reaction timeout
   useEffect(() => {
     if (!reaction) return;
@@ -541,7 +546,7 @@ export default function HoneyHunt() {
           </div>
 
           {/* Title */}
-          <div className="absolute top-4 left-14 z-20">
+          <div className="absolute top-4 left-28 z-20">
             <span className="text-base font-heading text-amber-900/80 drop-shadow-sm">Honey Hunt</span>
           </div>
         </>

@@ -3,6 +3,7 @@ import BackButton from '../components/BackButton';
 import { playSparkle, playSuccess, playBuzz, playBoing, playPop, playPoof } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { winSticker } from '../lib/winSticker';
 
 const IMG = '/arthurs-world/images/disney/ursula';
 const POTION_COLORS = ['#a78bfa', '#7c3aed', '#6d28d9', '#4c1d95'];
@@ -24,11 +25,11 @@ const ING_EMOJI = {
 };
 
 const ING_IMG = {
-  shell: `${IMG}/ing-shell.png`, wave: `${IMG}/ing-wave.png`, music: `${IMG}/ing-music.png`,
-  mushroom: `${IMG}/ing-mushroom.png`, squid: `${IMG}/ing-squid.png`, star: `${IMG}/ing-star.png`,
-  bubble: `${IMG}/ing-bubble.png`, seaweed: `${IMG}/ing-seaweed.png`, crystal: `${IMG}/ing-crystal.png`,
-  lightning: `${IMG}/ing-lightning.png`, wind: `${IMG}/ing-wind.png`, moon: `${IMG}/ing-moon.png`,
-  crab: `${IMG}/ing-crab.png`, rose: `${IMG}/ing-rose.png`,
+  shell: `${IMG}/ing-shell.webp`, wave: `${IMG}/ing-wave.webp`, music: `${IMG}/ing-music.webp`,
+  mushroom: `${IMG}/ing-mushroom.webp`, squid: `${IMG}/ing-squid.webp`, star: `${IMG}/ing-star.webp`,
+  bubble: `${IMG}/ing-bubble.webp`, seaweed: `${IMG}/ing-seaweed.webp`, crystal: `${IMG}/ing-crystal.webp`,
+  lightning: `${IMG}/ing-lightning.webp`, wind: `${IMG}/ing-wind.webp`, moon: `${IMG}/ing-moon.webp`,
+  crab: `${IMG}/ing-crab.webp`, rose: `${IMG}/ing-rose.webp`,
 };
 
 const ING_LABELS = {
@@ -190,13 +191,13 @@ function ShelfIngredient({ ingredientKey, onDragStart, disabled, added }) {
         flex flex-col items-center gap-0.5 transition-all duration-300
         ${added ? 'opacity-20 scale-75' : disabled ? 'opacity-40' : 'cursor-grab active:cursor-grabbing hover:scale-110'}
       `}>
-      <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-purple-900/60 border border-purple-500/30
+      <div className={`w-20 h-20 rounded-xl bg-purple-900/60 border border-purple-500/30
                        flex items-center justify-center shadow-md
                        ${!added && !disabled ? 'hover:bg-purple-800/60 hover:border-purple-400/50 hover:shadow-purple-500/20' : ''}`}>
         <FallbackImg src={ING_IMG[ingredientKey]} alt={ING_LABELS[ingredientKey]} emoji={ING_EMOJI[ingredientKey]}
-             className="w-10 h-10 sm:w-11 sm:h-11 object-contain" style={{ fontSize: '1.8rem' }} />
+             className="w-16 h-16 object-contain" style={{ fontSize: '1.8rem' }} />
       </div>
-      <span className="text-[8px] sm:text-[9px] text-purple-400/60 font-heading text-center leading-tight max-w-14 truncate">
+      <span className="hidden text-xs text-purple-400/60 font-heading text-center leading-tight max-w-14 truncate">
         {ING_LABELS[ingredientKey]}
       </span>
     </div>
@@ -286,6 +287,7 @@ export default function UrsulaPotions() {
         setResult({ success: false, msg: silly.msg });
       }
       setPhase('result');
+      winSticker();
       setTotalBrewed(t => t + 1);
     }, 2000);
   }, [recipe, burst, peek]);
@@ -332,7 +334,7 @@ export default function UrsulaPotions() {
          onPointerLeave={handlePointerUp}
          style={{ touchAction: 'none' }}>
       {/* Background */}
-      <img src={`${IMG}/bg.png`} alt="" className="absolute inset-0 w-full h-full object-cover z-0"
+      <img src={`${IMG}/bg.webp`} alt="" className="absolute inset-0 w-full h-full object-cover z-0"
            onError={(e) => { e.target.style.display = 'none'; }} />
       <div className="absolute inset-0 z-[-1]"
            style={{ background: 'linear-gradient(to bottom, #1a0533, #2d0a4e, #1e1b4b, #0f172a)' }} />
@@ -359,7 +361,7 @@ export default function UrsulaPotions() {
         <span className="text-xl font-heading text-purple-200">{score}/{totalBrewed}</span>
       </div>
 
-      <div className="absolute top-4 left-16 z-20">
+      <div className="absolute top-4 left-28 z-20">
         <span className="text-lg font-heading text-purple-300 drop-shadow-lg"
               style={{ textShadow: '0 0 12px #7c3aed88' }}>Ursula's Potions</span>
       </div>
@@ -387,7 +389,7 @@ export default function UrsulaPotions() {
                  : `drop-shadow(0 0 12px ${cauldronColor}66)`,
              }}>
           {/* Cauldron image */}
-          <FallbackImg src={`${IMG}/cauldron.png`} alt="Cauldron" emoji="🪣"
+          <FallbackImg src={`${IMG}/cauldron.webp`} alt="Cauldron" emoji="🪣"
                className="w-full h-full object-contain relative z-10" />
 
           {/* Liquid glow inside cauldron */}

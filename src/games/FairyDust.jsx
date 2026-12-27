@@ -873,7 +873,7 @@ export default function FairyDust() {
       </div>
 
       {/* round indicator */}
-      <div className="absolute top-4 left-20 z-30 flex gap-2">
+      <div className="absolute top-4 left-28 z-30 flex gap-2">
         {ROUNDS.map((_, i) => (
           <div key={i} className={`transition-all duration-300 ${i <= round ? 'opacity-100' : 'opacity-25 scale-75'}`}>
             <svg width={20} height={20} viewBox="0 0 20 20">

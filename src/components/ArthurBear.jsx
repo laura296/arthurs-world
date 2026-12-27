@@ -4,10 +4,12 @@
  *
  * Props:
  *   expression: 'happy' | 'excited' | 'sleepy' | 'curious'
- *   size: number (width in px, default 120)
+ *   size: number (design width in px, grows with the game screen, default 120)
  *   className: additional CSS classes
  *   mode: 'full' (head + body) | 'face' (head only, default)
  */
+
+import { rem } from '../lib/rem';
 
 const BASE = '/arthurs-world/assets/characters/arthur-bear';
 
@@ -37,10 +39,8 @@ export default function ArthurBear({ expression = 'happy', size = 120, className
     <img
       src={src}
       alt="Arthur Bear"
-      width={size}
-      height={height}
       className={`select-none pointer-events-none ${className}`}
-      style={{ objectFit: 'contain' }}
+      style={{ width: rem(size), height: rem(height), objectFit: 'contain' }}
       draggable={false}
     />
   );

@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { parentPath } from '../lib/navigation';
 import videos from '../data/videoData';
 import BackButton from '../components/BackButton';
 import { playCelebrate } from '../hooks/useSound';
@@ -13,6 +14,7 @@ import { useArthurPeek } from '../components/ArthurPeek';
 export default function VideoPlayer() {
   const { videoId } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const videoRef = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [showControls, setShowControls] = useState(true);
@@ -67,7 +69,7 @@ export default function VideoPlayer() {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center bg-night gap-4">
         <span className="text-xl font-heading text-sun">Video not found</span>
-        <button onClick={() => navigate(-1)} className="px-6 py-3 rounded-full bg-sun text-night font-heading">
+        <button onClick={() => navigate(parentPath(pathname))} className="px-6 py-3 rounded-full bg-sun text-night font-heading">
           Go Back
         </button>
       </div>

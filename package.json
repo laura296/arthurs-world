@@ -10,6 +10,8 @@
     "deploy": "gh-pages -d dist"
   },
   "dependencies": {
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/fredoka-one": "^6.0.1",
     "@rive-app/react-canvas": "^4.27.1",
     "framer-motion": "^12.36.0",
     "lottie-react": "^2.4.1",

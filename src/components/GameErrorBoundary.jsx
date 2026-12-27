@@ -1,9 +1,11 @@
 import { Component } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { parentPath } from '../lib/navigation';
 import ArthurBear from './ArthurBear';
 
 function FallbackUI() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   return (
     <div className="w-full h-full flex flex-col items-center justify-center bg-night gap-6 p-8">
@@ -15,7 +17,7 @@ function FallbackUI() {
         Don't worry — let's go back and try again!
       </p>
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => navigate(parentPath(pathname))}
         className="px-8 py-3 bg-sun text-night text-lg font-heading rounded-full
                    shadow-xl active:scale-95 transition-transform"
       >

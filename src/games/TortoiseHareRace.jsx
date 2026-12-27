@@ -9,11 +9,13 @@
  * Art style: Gouache on kraft paper (matte, earthy, pastoral).
  * Designed for a ~3.5 year old — forgiving, joyful, impossible to lose.
  */
+import { getAudioCtx } from '../lib/audio';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import BackButton from '../components/BackButton';
 import { useCelebration } from '../components/CelebrationOverlay';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { rem } from '../lib/rem';
 
 // ── Palette (Gouache on Kraft) ──────────────────────────────────────
 const C = {
@@ -53,12 +55,7 @@ const DISTRACTIONS = [
 //  AUDIO ENGINE  (Web Audio API — no file dependencies)
 // ═══════════════════════════════════════════════════════════════════
 
-const audioRef = { ctx: null };
-function ctx() {
-  if (!audioRef.ctx) audioRef.ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioRef.ctx.state === 'suspended') audioRef.ctx.resume();
-  return audioRef.ctx;
-}
+const ctx = getAudioCtx;
 function muted() { return !!window.__arthurMuted; }
 
 /** Soft hand-drum hit — the constant rhythm reference */
@@ -164,10 +161,8 @@ function TortoiseSprite({ size = 80, winner = false }) {
     <img
       src={winner ? `${SPRITE_BASE}/tortoise-winner.webp` : `${SPRITE_BASE}/tortoise-walking.webp`}
       alt="Tortoise"
-      width={size}
-      height={size}
       className="select-none pointer-events-none"
-      style={{ objectFit: 'contain' }}
+      style={{ width: rem(size * 1.5), height: rem(size * 1.5), objectFit: 'contain' }}
       draggable={false}
     />
   );
@@ -179,10 +174,8 @@ function HareSprite({ hareState = 'sprinting', size = 70 }) {
     <img
       src={src}
       alt="Hare"
-      width={size}
-      height={size}
       className="select-none pointer-events-none"
-      style={{ objectFit: 'contain' }}
+      style={{ width: rem(size * 1.5), height: rem(size * 1.5), objectFit: 'contain' }}
       draggable={false}
     />
   );

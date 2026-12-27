@@ -1,3 +1,5 @@
+import { rem } from '../../lib/rem';
+
 // Inside Out Character SVG Illustrations — Premium Pixar-Quality
 // Rich multi-layer gradients, detailed features, idle animations
 
@@ -6,7 +8,7 @@ export function Joy({ size = 120, expression = 'happy', glow = true, animate = f
   const s = size;
   const uid = 'joy' + Math.random().toString(36).slice(2, 6);
   return (
-    <svg viewBox="0 0 200 280" width={s} height={s * 1.4}
+    <svg viewBox="0 0 200 280" width={rem(s)} height={rem(s * 1.4)}
          className={animate ? 'animate-io-joy-bounce' : ''}>
       <defs>
         <radialGradient id={`${uid}-glow`}><stop offset="0%" stopColor="#facc15" /><stop offset="100%" stopColor="transparent" /></radialGradient>
@@ -151,7 +153,7 @@ export function Sadness({ size = 120, expression = 'sad', animate = false }) {
   const s = size;
   const uid = 'sad' + Math.random().toString(36).slice(2, 6);
   return (
-    <svg viewBox="0 0 200 260" width={s} height={s * 1.3}
+    <svg viewBox="0 0 200 260" width={rem(s)} height={rem(s * 1.3)}
          className={animate ? 'animate-io-sadness-sway' : ''}>
       <defs>
         <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
@@ -246,7 +248,7 @@ export function Anger({ size = 120, expression = 'angry', flameOn = true, animat
   const s = size;
   const uid = 'ang' + Math.random().toString(36).slice(2, 6);
   return (
-    <svg viewBox="0 0 200 260" width={s} height={s * 1.3}
+    <svg viewBox="0 0 200 260" width={rem(s)} height={rem(s * 1.3)}
          className={animate ? 'animate-io-anger-shake' : ''}>
       <defs>
         <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
@@ -370,7 +372,7 @@ export function Fear({ size = 120, expression = 'scared', animate = false }) {
   const s = size;
   const uid = 'fear' + Math.random().toString(36).slice(2, 6);
   return (
-    <svg viewBox="0 0 160 300" width={s * 0.8} height={s * 1.5}
+    <svg viewBox="0 0 160 300" width={s * 0.8} height={rem(s * 1.5)}
          className={animate ? 'animate-io-fear-tremble' : ''}>
       <defs>
         <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
@@ -448,7 +450,7 @@ export function Disgust({ size = 120, expression = 'unimpressed', animate = fals
   const s = size;
   const uid = 'disg' + Math.random().toString(36).slice(2, 6);
   return (
-    <svg viewBox="0 0 200 270" width={s} height={s * 1.35}
+    <svg viewBox="0 0 200 270" width={rem(s)} height={rem(s * 1.35)}
          className={animate ? 'animate-io-breathe' : ''}>
       <defs>
         <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
@@ -538,7 +540,7 @@ export function Anxiety({ size = 120, expression = 'nervous', sparks = true, ani
   const s = size;
   const uid = 'anx' + Math.random().toString(36).slice(2, 6);
   return (
-    <svg viewBox="0 0 200 280" width={s} height={s * 1.4}
+    <svg viewBox="0 0 200 280" width={rem(s)} height={rem(s * 1.4)}
          className={animate ? 'animate-io-anxiety-jitter' : ''}>
       <defs>
         <linearGradient id={`${uid}-body`} x1="0" y1="0" x2="0" y2="1">
@@ -653,7 +655,7 @@ export function MemoryOrb({ color = '#facc15', size = 60, glow = true, label, pu
   const s = size;
   const uid = 'orb' + color.replace('#', '');
   return (
-    <svg viewBox="0 0 100 100" width={s} height={s}>
+    <svg viewBox="0 0 100 100" width={rem(s)} height={rem(s)}>
       <defs>
         <radialGradient id={`${uid}-g`} cx="35%" cy="35%">
           <stop offset="0%" stopColor="white" stopOpacity="0.95" />
@@ -693,156 +695,18 @@ export function MemoryOrb({ color = '#facc15', size = 60, glow = true, label, pu
   );
 }
 
-// ─── CONSOLE BUTTON ──────────────────────────────────────
-export function ConsoleButton({ color = '#facc15', size = 70, active = false, label, onClick }) {
-  const uid = 'cb' + color.replace('#', '');
+/** A worry in a bubble: a small wobbly-mouthed face that pops with one tap. */
+export function WorryBubble({ color, size = 110, onPop }) {
   return (
-    <button onClick={onClick}
-      className={`relative transition-all duration-150 ${active ? 'scale-95' : 'active:scale-90'}`}
-      style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" width={size} height={size}>
-        <defs>
-          <linearGradient id={`${uid}-bg`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} /><stop offset="100%" stopColor={`${color}88`} />
-          </linearGradient>
-          <linearGradient id={`${uid}-hi`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="white" stopOpacity="0.2" /><stop offset="100%" stopColor="transparent" />
-          </linearGradient>
-          <filter id={`${uid}-sh`}><feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="black" floodOpacity="0.35" /></filter>
-        </defs>
-        {/* Button base */}
-        <rect x="8" y="18" width="84" height="72" rx="14" fill="#0f0a2a" />
-        {/* Button top */}
-        <rect x="8" y="10" width="84" height="72" rx="14" fill={`url(#${uid}-bg)`} filter={`url(#${uid}-sh)`} />
-        <rect x="8" y="10" width="84" height="72" rx="14" fill={`url(#${uid}-hi)`} />
-        {/* Light indicator */}
-        <circle cx="50" cy="36" r="14" fill={active ? '#fff' : `${color}33`} opacity={active ? 0.95 : 0.4}>
-          {active && <animate attributeName="opacity" values="0.7;1;0.7" dur="0.8s" repeatCount="indefinite" />}
-          {active && <animate attributeName="r" values="12;15;12" dur="0.8s" repeatCount="indefinite" />}
-        </circle>
-        {/* Inner light glow */}
-        {active && <circle cx="50" cy="36" r="20" fill={color} opacity="0.15">
-          <animate attributeName="r" values="16;22;16" dur="0.8s" repeatCount="indefinite" />
-        </circle>}
-        {label && (
-          <text x="50" y="64" textAnchor="middle" fill="white" fontSize="11" fontWeight="bold">{label}</text>
-        )}
-      </svg>
-    </button>
-  );
-}
-
-// ─── PIPE ────────────────────────────────────────────────
-export function Pipe({ heat = 50, width = 280, height = 40, onClick }) {
-  const heatColor = heat > 80 ? '#ef4444' : heat > 60 ? '#f97316' : heat > 40 ? '#eab308' : heat > 20 ? '#22c55e' : '#3b82f6';
-  const bubbleCount = Math.floor(heat / 18);
-  const uid = 'pipe' + Math.round(heat) + Math.random().toString(36).slice(2,4);
-
-  return (
-    <button onClick={onClick} className="active:scale-[0.97] transition-transform" style={{ width, height: height + 16 }}>
-      <svg viewBox={`0 0 ${width} ${height + 16}`} width={width} height={height + 16}>
-        <defs>
-          <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#4b5563" />
-            <stop offset={`${Math.max(2, heat)}%`} stopColor={heatColor} />
-            <stop offset={`${Math.max(2, heat)}%`} stopColor="#374151" />
-            <stop offset="100%" stopColor="#374151" />
-          </linearGradient>
-          <linearGradient id={`${uid}-sheen`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="white" stopOpacity="0.18" />
-            <stop offset="40%" stopColor="white" stopOpacity="0.05" />
-            <stop offset="100%" stopColor="black" stopOpacity="0.12" />
-          </linearGradient>
-        </defs>
-        {/* Steam when hot */}
-        {heat > 60 && Array.from({length: 3}).map((_, i) => (
-          <ellipse key={i} cx={80 + i * 60} cy={4} rx={6 + heat * 0.05} ry={3} fill="white" opacity="0">
-            <animate attributeName="cy" values="8;-15;-30" dur={`${1 + i * 0.3}s`} repeatCount="indefinite" begin={`${i * 0.3}s`} />
-            <animate attributeName="opacity" values="0;0.25;0" dur={`${1 + i * 0.3}s`} repeatCount="indefinite" begin={`${i * 0.3}s`} />
-            <animate attributeName="rx" values="4;10;16" dur={`${1 + i * 0.3}s`} repeatCount="indefinite" begin={`${i * 0.3}s`} />
-          </ellipse>
-        ))}
-        {/* Pipe body */}
-        <rect x="35" y="10" width={width - 70} height={height - 4} rx={height / 4} fill={`url(#${uid}-fill)`} />
-        <rect x="35" y="10" width={width - 70} height={height - 4} rx={height / 4} fill={`url(#${uid}-sheen)`} />
-        {/* End caps with rivets */}
-        <rect x="8" y="7" width="34" height={height} rx="7" fill="#6b7280" />
-        <rect x="8" y="7" width="34" height={height / 2} rx="7" fill="#9ca3af" opacity="0.2" />
-        <circle cx="18" cy="15" r="2.5" fill="#4b5563" /><circle cx="32" cy="15" r="2.5" fill="#4b5563" />
-        <circle cx="18" cy={height - 2} r="2.5" fill="#4b5563" /><circle cx="32" cy={height - 2} r="2.5" fill="#4b5563" />
-        <rect x={width - 42} y="7" width="34" height={height} rx="7" fill="#6b7280" />
-        <rect x={width - 42} y="7" width="34" height={height / 2} rx="7" fill="#9ca3af" opacity="0.2" />
-        <circle cx={width - 32} cy="15" r="2.5" fill="#4b5563" /><circle cx={width - 18} cy="15" r="2.5" fill="#4b5563" />
-        <circle cx={width - 32} cy={height - 2} r="2.5" fill="#4b5563" /><circle cx={width - 18} cy={height - 2} r="2.5" fill="#4b5563" />
-        {/* Vent holes along top */}
-        {[0,1,2,3].map(i => (
-          <rect key={i} x={80 + i * 40} y="8" width="8" height="3" rx="1" fill="#1f2937" opacity="0.4" />
-        ))}
-        {/* Heat bubbles */}
-        {Array.from({ length: bubbleCount }).map((_, i) => (
-          <circle key={i} cx={55 + i * 38} cy={height / 2 + 6} r={3 + Math.random() * 4}
-                  fill={heatColor} opacity={0.35 + Math.random() * 0.3}>
-            <animate attributeName="cy" values={`${height / 2 + 6};${height / 2 - 4};${height / 2 + 6}`}
-                     dur={`${0.4 + Math.random() * 0.4}s`} repeatCount="indefinite" begin={`${i * 0.08}s`} />
-          </circle>
-        ))}
-        {/* Temperature text */}
-        <text x={width / 2} y={height / 2 + 10} textAnchor="middle" fill="white" fontSize="13" fontWeight="bold" opacity="0.85">
-          {Math.round(heat)}°
-        </text>
-        {/* Heat shimmer above pipe */}
-        {heat > 70 && (
-          <path d={`M50,6 Q${width/4},2 ${width/2},6 Q${width*3/4},10 ${width-50},6`}
-                fill="none" stroke="white" strokeWidth="0.5" opacity="0.1">
-            <animate attributeName="d"
-              values={`M50,6 Q${width/4},2 ${width/2},6 Q${width*3/4},10 ${width-50},6;M50,6 Q${width/4},10 ${width/2},6 Q${width*3/4},2 ${width-50},6;M50,6 Q${width/4},2 ${width/2},6 Q${width*3/4},10 ${width-50},6`}
-              dur="1s" repeatCount="indefinite" />
-          </path>
-        )}
-      </svg>
-    </button>
-  );
-}
-
-// ─── ALARM BUBBLE ────────────────────────────────────────
-export function AlarmBubble({ emotion, color, size = 60, onPop }) {
-  const uid = 'ab' + (color || '#fff').replace('#', '');
-  const faces = {
-    joy: { eyes: '◡ ◡', mouth: '‿' },
-    sadness: { eyes: 'T T', mouth: '﹏' },
-    anger: { eyes: '╬ ╬', mouth: '▃' },
-    fear: { eyes: '⊙ ⊙', mouth: 'O' },
-    disgust: { eyes: '¬ ¬', mouth: '‸' },
-  };
-
-  return (
-    <button onPointerDown={onPop} className="active:scale-75 transition-transform duration-100"
-            style={{ width: size, height: size }}>
-      <svg viewBox="0 0 100 100" width={size} height={size}>
-        <defs>
-          <radialGradient id={`${uid}-bg`} cx="35%" cy="35%">
-            <stop offset="0%" stopColor="white" stopOpacity="0.4" />
-            <stop offset="40%" stopColor={color} stopOpacity="0.75" />
-            <stop offset="100%" stopColor={color} stopOpacity="0.35" />
-          </radialGradient>
-          <filter id={`${uid}-gl`}><feGaussianBlur stdDeviation="3" result="g" /><feMerge><feMergeNode in="g" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-        </defs>
-        {/* Outer glow ring */}
-        <circle cx="50" cy="50" r="46" fill="none" stroke={color} strokeWidth="1.5" opacity="0.2">
-          <animate attributeName="r" values="44;48;44" dur="2s" repeatCount="indefinite" />
-          <animate attributeName="opacity" values="0.1;0.3;0.1" dur="2s" repeatCount="indefinite" />
-        </circle>
-        {/* Main bubble */}
-        <circle cx="50" cy="50" r="40" fill={`url(#${uid}-bg)`} filter={`url(#${uid}-gl)`}
-                stroke={color} strokeWidth="1.5" strokeOpacity="0.4">
-          <animate attributeName="r" values="39;41;39" dur="3s" repeatCount="indefinite" />
-        </circle>
-        {/* Glass highlight */}
-        <ellipse cx="38" cy="36" rx="16" ry="10" fill="white" opacity="0.35" transform="rotate(-18 38 36)" />
-        {/* Secondary glass */}
-        <ellipse cx="62" cy="64" rx="6" ry="4" fill="white" opacity="0.1" />
-        {/* Emotion face icon */}
-        <text x="50" y="56" textAnchor="middle" fill="white" fontSize="20" fontWeight="bold" opacity="0.9">!</text>
+    <button aria-label="Worry bubble" onPointerDown={onPop} className="block active:scale-90 transition-transform" style={{ width: rem(size), height: rem(size) }}>
+      <svg viewBox="0 0 100 100" className="w-full h-full">
+        <circle cx="50" cy="50" r="46" fill={color} opacity="0.35" />
+        <circle cx="50" cy="50" r="42" fill={color} opacity="0.75" stroke="#fff" strokeWidth="3" />
+        <circle cx="37" cy="48" r="9" fill="#fff" /><circle cx="63" cy="48" r="9" fill="#fff" />
+        <circle cx="38" cy="50" r="4.5" fill="#3b2461" /><circle cx="62" cy="50" r="4.5" fill="#3b2461" />
+        <path d="M27 35 Q34 29 42 34 M73 35 Q66 29 58 34" stroke="#3b2461" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+        <path d="M37 69 Q42 63 47 68 T57 68 T64 68" stroke="#3b2461" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+        <ellipse cx="33" cy="24" rx="12" ry="6" fill="#fff" opacity="0.6" transform="rotate(-28 33 24)" />
       </svg>
     </button>
   );

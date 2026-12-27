@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { getAudioCtx as getCtx, isMuted } from '../lib/audio';
 
 /**
  * Ambient sound loop for a given section.
@@ -6,16 +7,6 @@ import { useEffect, useRef } from 'react';
  * Fades in/out over 1s. Extremely subtle (gain 0.03-0.05).
  */
 
-function isMuted() { return !!window.__arthurMuted; }
-
-function getCtx() {
-  if (!window.__ambientCtx) {
-    window.__ambientCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  const ctx = window.__ambientCtx;
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
 
 function createAmbient(section) {
   const ctx = getCtx();
@@ -192,6 +183,7 @@ export function useAmbient(section) {
   useEffect(() => {
     if (!section) return;
     const timer = setTimeout(() => {
+      if (isMuted()) return; // Quiet mode really is quiet
       ambientRef.current = createAmbient(section);
     }, 500);
     return () => {

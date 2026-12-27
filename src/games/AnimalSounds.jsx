@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import { playAnimalSound } from '../hooks/useAnimalSounds';
@@ -119,14 +120,7 @@ function ExploreLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <FarmScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="relative z-10 pt-16 pb-2 text-center">
         <h2 className="font-heading text-amber-900 text-xl drop-shadow-sm">🐾 {level.title}</h2>
@@ -191,7 +185,7 @@ function ExploreLevel({ level, onComplete, onBack }) {
             </div>
             <div className="flex gap-1">
               {[1,2,3].map(i => (
-                <svg key={i} width={36} height={36} viewBox="0 0 22 22">
+                <svg key={i} width={rem(36)} height={rem(36)} viewBox="0 0 22 22">
                   <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
                     fill="#eab308" stroke="#ca8a04" strokeWidth={1} />
                 </svg>
@@ -294,14 +288,7 @@ function QuizLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <FarmScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       {/* Score */}
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
@@ -437,14 +424,7 @@ function ReverseQuizLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <FarmScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-amber-800 text-sm border border-white/40">

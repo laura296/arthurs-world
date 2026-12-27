@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import { playPop, playSuccess, playBoing, playFanfare, playTone, playSparkle, playCollectPing } from '../hooks/useSound';
@@ -91,14 +92,14 @@ function ClassroomScene() {
     <div className="absolute inset-0 overflow-hidden"
       style={{ background: 'linear-gradient(180deg, #FFF8F0 0%, #FFF8F0 55%, #E8D5B8 55%, #E8D5B8 100%)' }}>
       {/* Chalkboard */}
-      <div className="absolute top-[6%] left-[10%] right-[10%] h-[38%] rounded-xl border-8"
+      <div className="absolute top-[3%] left-[14%] right-[14%] h-[22%] rounded-xl border-8"
         style={{
           background: 'linear-gradient(135deg, #2d5016 0%, #1a3a0a 100%)',
           borderColor: '#C4A265',
           boxShadow: '0 4px 20px rgba(0,0,0,0.2), inset 0 2px 10px rgba(0,0,0,0.3)',
         }}>
         {/* Chalk letters floating on board */}
-        <div className="absolute inset-0 flex items-center justify-center gap-3 opacity-20">
+        <div className="absolute inset-0 flex items-center justify-center gap-3 opacity-0">
           {'ABCDE'.split('').map((ch, i) => (
             <span key={ch} className="text-4xl text-white/60 font-heading"
               style={{ transform: `rotate(${(i - 2) * 5}deg)` }}>{ch}</span>
@@ -107,7 +108,7 @@ function ClassroomScene() {
       </div>
 
       {/* Shelf under chalkboard */}
-      <div className="absolute left-[10%] right-[10%]" style={{ top: '44%', height: '8px' }}>
+      <div className="absolute left-[10%] right-[10%]" style={{ top: '25%', height: '8px' }}>
         <div style={{ background: 'linear-gradient(180deg, #C4A265, #A08040)', borderRadius: '2px',
                       height: '100%', boxShadow: '0 2px 6px rgba(0,0,0,0.2)' }} />
       </div>
@@ -159,11 +160,11 @@ function LetterCard({ letterData, isActive, isDiscovered, onTap, delay = 0 }) {
         animation: `pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s both`,
       }}>
       {/* Big letter */}
-      <span className="text-4xl sm:text-5xl font-heading drop-shadow-sm" style={{ color: colour }}>
+      <span className="text-6xl sm:text-5xl font-heading drop-shadow-sm" style={{ color: colour }}>
         {letterData.letter}
       </span>
       {/* Picture */}
-      <span className="text-2xl sm:text-3xl">{letterData.emoji}</span>
+      <span className="text-5xl sm:text-5xl">{letterData.emoji}</span>
       {/* Discovered check */}
       {isDiscovered && <span className="absolute top-1 right-1 text-sm">✅</span>}
       {/* Active ripple */}
@@ -221,18 +222,11 @@ function ExploreLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <ClassroomScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="relative z-10 pt-16 pb-2 text-center">
-        <h2 className="font-heading text-amber-900 text-xl drop-shadow-sm">🔤 {level.title}</h2>
-        <p className="text-amber-800/60 text-sm font-heading mt-1">Tap each letter!</p>
+        <h2 className="font-heading text-white text-3xl drop-shadow">🔤 {level.title}</h2>
+        <p className="text-white/80 text-xl font-heading mt-1">Tap each letter!</p>
       </div>
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
@@ -280,7 +274,7 @@ function ExploreLevel({ level, onComplete, onBack }) {
             </div>
             <div className="flex gap-1">
               {[1,2,3].map(i => (
-                <svg key={i} width={36} height={36} viewBox="0 0 22 22">
+                <svg key={i} width={rem(36)} height={rem(36)} viewBox="0 0 22 22">
                   <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
                     fill="#eab308" stroke="#ca8a04" strokeWidth={1} />
                 </svg>
@@ -373,14 +367,7 @@ function MatchPicLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <ClassroomScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-amber-800 text-sm border border-white/40">
@@ -408,7 +395,7 @@ function MatchPicLevel({ level, onComplete, onBack }) {
             const isSelected = selectedId === ld.letter;
             let borderColor = '#e5e7eb';
             if (isSelected && phase === 'correct') borderColor = '#22c55e';
-            if (isSelected && phase === 'wrong') borderColor = '#ef4444';
+            if (isSelected && phase === 'wrong') borderColor = '#fbbf24';
 
             return (
               <button key={ld.letter} onPointerDown={() => pickOption(ld)}
@@ -509,14 +496,7 @@ function MatchLetterLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <ClassroomScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-amber-800 text-sm border border-white/40">
@@ -547,7 +527,7 @@ function MatchLetterLevel({ level, onComplete, onBack }) {
             const colour = colours[ld.letter] || '#6b7280';
             let borderColor = colour + '60';
             if (isSelected && phase === 'correct') borderColor = '#22c55e';
-            if (isSelected && phase === 'wrong') borderColor = '#ef4444';
+            if (isSelected && phase === 'wrong') borderColor = '#fbbf24';
 
             return (
               <button key={ld.letter} onPointerDown={() => pickOption(ld)}
@@ -628,14 +608,7 @@ function OrderLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <ClassroomScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="relative z-10 pt-16 pb-2 text-center">
         <h2 className="font-heading text-amber-900 text-xl">🔠 Tap in ABC order!</h2>
