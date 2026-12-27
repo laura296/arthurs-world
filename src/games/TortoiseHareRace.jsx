@@ -9,6 +9,7 @@
  * Art style: Gouache on kraft paper (matte, earthy, pastoral).
  * Designed for a ~3.5 year old — forgiving, joyful, impossible to lose.
  */
+import { getAudioCtx } from '../lib/audio';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import BackButton from '../components/BackButton';
 import { useCelebration } from '../components/CelebrationOverlay';
@@ -53,12 +54,7 @@ const DISTRACTIONS = [
 //  AUDIO ENGINE  (Web Audio API — no file dependencies)
 // ═══════════════════════════════════════════════════════════════════
 
-const audioRef = { ctx: null };
-function ctx() {
-  if (!audioRef.ctx) audioRef.ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioRef.ctx.state === 'suspended') audioRef.ctx.resume();
-  return audioRef.ctx;
-}
+const ctx = getAudioCtx;
 function muted() { return !!window.__arthurMuted; }
 
 /** Soft hand-drum hit — the constant rhythm reference */

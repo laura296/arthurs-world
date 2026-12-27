@@ -134,14 +134,7 @@ function SequenceLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="relative z-10 pt-16 text-center">
         <h2 className="font-heading text-blue-900 text-xl">{level.title}</h2>
@@ -245,14 +238,7 @@ function MissingLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-blue-800 text-sm border border-white/40">⭐ {score}</div>
@@ -362,14 +348,7 @@ function NextBeforeLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-blue-800 text-sm border border-white/40">⭐ {score}</div>
@@ -466,14 +445,7 @@ function SkipCountLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="relative z-10 pt-16 text-center">
         <h2 className="font-heading text-blue-900 text-xl">{level.title}</h2>
@@ -554,14 +526,7 @@ function BiggerLevel({ level, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col">
       <NumberScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-20 bg-white/70 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-blue-800 text-sm border border-white/40">⭐ {score}</div>

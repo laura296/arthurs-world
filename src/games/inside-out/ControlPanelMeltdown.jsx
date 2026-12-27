@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { parentPath } from '../../lib/navigation';
 import BackButton from '../../components/BackButton';
 import { playPop, playSuccess, playBoing, playBuzz } from '../../hooks/useSound';
 import { useParticleBurst } from '../../components/ParticleBurst';
@@ -283,6 +284,7 @@ const MILESTONES = {
 
 export default function ControlPanelMeltdown() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { burst, ParticleLayer } = useParticleBurst();
   const { peek, ArthurPeekLayer } = useArthurPeek();
   const { shake, ShakeWrapper } = useScreenShake();
@@ -519,7 +521,7 @@ export default function ControlPanelMeltdown() {
   const handleWinDone = () => {
     const stars = score >= 200 ? 3 : score >= 100 ? 2 : 1;
     recordWin('control-room', stars);
-    navigate(-1);
+    navigate(parentPath(pathname));
   };
 
   const handleRestart = () => {
@@ -767,7 +769,7 @@ export default function ControlPanelMeltdown() {
                   className="px-6 py-3 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 text-indigo-900 font-heading active:scale-95 transition-transform">
                   Try Again
                 </button>
-                <button onClick={() => navigate(-1)}
+                <button onClick={() => navigate(parentPath(pathname))}
                   className="px-6 py-3 rounded-full bg-white/10 text-white font-heading active:scale-95 transition-transform">
                   Back
                 </button>

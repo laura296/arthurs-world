@@ -97,14 +97,7 @@ function FreePlayLevel({ onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden flex flex-col items-center justify-center">
       <StageBackground />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <h2 className="font-heading text-white/80 text-lg mb-2 z-10">🆓 Free Play!</h2>
       {noteCount > 0 && (
@@ -225,14 +218,7 @@ function SongLevel({ level, onComplete, onBack }) {
     <div className="relative w-full h-full overflow-hidden flex flex-col items-center justify-center">
       <StageBackground />
 
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       {/* Song title */}
       <h2 className="font-heading text-white/80 text-lg mb-1 z-10">

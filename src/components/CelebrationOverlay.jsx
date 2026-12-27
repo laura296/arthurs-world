@@ -1,143 +1,115 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ArthurBear from './ArthurBear';
-import LottieEffect from './animations/LottieEffect';
+import Sprite from './theatre/Sprite';
 import { playCelebrate } from '../hooks/useSound';
+import { isSpeaking, sayLabel } from '../hooks/useNarration';
+import { awardSticker } from '../lib/stickers';
 
-/** Lazy-load Lottie data from public assets (avoids bundling JSON into JS chunk) */
-let _goldStarsCache = null;
+// The player is a big download, and only needed once something is worth celebrating
+const LottieEffect = lazy(() => import('./animations/LottieEffect'));
+
+let goldStars = null;
 function useGoldStars() {
-  const [data, setData] = useState(_goldStarsCache);
-  const fetched = useRef(false);
+  const [data, setData] = useState(goldStars);
   useEffect(() => {
-    if (_goldStarsCache || fetched.current) return;
-    fetched.current = true;
-    fetch(import.meta.env.BASE_URL + 'assets/animations/gold-stars-celebration.json')
+    if (goldStars) return;
+    fetch(`${import.meta.env.BASE_URL}assets/animations/gold-stars-celebration.json`)
       .then(r => r.json())
-      .then(json => { _goldStarsCache = json; setData(json); })
-      .catch(() => {});
+      .then(json => { goldStars = json; setData(json); })
+      .catch(() => {}); // the confetti alone is still a party
   }, []);
   return data;
 }
 
+const MESSAGES = ['Well done!', 'Amazing!', 'Hooray!', 'Brilliant!', 'Yay!'];
+const COLORS = ['#facc15', '#38bdf8', '#ec4899', '#22c55e'];
+
+function Celebration({ message, colors, sticker, onDismiss }) {
+  const stars = useGoldStars();
+  const confetti = useMemo(() => Array.from({ length: 40 }, (_, i) => ({
+    color: colors[i % colors.length],
+    left: Math.random() * 100,
+    delay: Math.random() * 1.5,
+    duration: 2 + Math.random() * 1.5,
+    size: 8 + Math.random() * 10,
+    rotation: Math.random() * 360,
+  })), [colors]);
+
+  return createPortal(
+    <div className="fixed inset-0 z-[185] flex flex-col items-center justify-center" onClick={onDismiss}>
+      <div className="absolute inset-0 animate-fade-in"
+           style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,214,120,0.75), rgba(70,34,110,0.72) 75%)' }} />
+
+      <Suspense fallback={null}>
+        {stars && <LottieEffect animationData={stars} className="absolute inset-0 pointer-events-none" speed={1.2} />}
+      </Suspense>
+
+      {confetti.map((c, i) => (
+        <div key={i} className="absolute top-0 animate-confetti-fall"
+             style={{ left: `${c.left}%`, animationDelay: `${c.delay}s`, animationDuration: `${c.duration}s` }}>
+          <div style={{ width: c.size, height: c.size * 1.6, backgroundColor: c.color, borderRadius: 3, transform: `rotate(${c.rotation}deg)` }} />
+        </div>
+      ))}
+
+      <h1 className="relative z-10 text-[clamp(44px,9vmin,84px)] font-heading text-white animate-celebration-text mb-6 text-center px-6"
+          style={{ textShadow: '0 5px 0 #c2620f, 0 10px 26px rgba(43,22,80,0.5)' }}>
+        {message}
+      </h1>
+
+      <div className="relative z-10 flex items-end justify-center gap-6">
+        <div className="animate-peek-in"><div className="animate-dance"><ArthurBear expression="excited" size={190} mode="full" /></div></div>
+        {sticker && (
+          <div className="animate-bounce-in" style={{ animationDelay: '0.7s', animationFillMode: 'backwards' }}>
+            <div className="w-48 h-48 rounded-[36px] border-[10px] border-white p-3 shadow-aw-lg rotate-6" style={{ background: sticker.bg }}>
+              <Sprite sprite={{ actor: sticker.id, mood: sticker.mood, pose: sticker.pose }} />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /**
- * Full-screen celebration overlay with Lottie gold stars + confetti + Arthur Bear dancing.
+ * Full-screen celebration with stars, confetti and a dancing Arthur. Finishing
+ * something also wins the next friend for the sticker book.
  *
  * Usage:
  *   const { celebrate, CelebrationLayer } = useCelebration();
  *   celebrate({ message: 'Well done!', colors: ['#facc15', '#38bdf8'] });
  *   return <><CelebrationLayer /><game /></>;
  */
-
-const MESSAGES = ['Well done!', 'Amazing!', 'Hooray!', 'Brilliant!', 'Yay!'];
-
-let celebrationId = 0;
-
 export function useCelebration() {
   const [active, setActive] = useState(null);
-  const goldStarsData = useGoldStars();
+  const timer = useRef(null);
 
-  const celebrate = useCallback((options = {}) => {
-    const {
-      message = MESSAGES[Math.floor(Math.random() * MESSAGES.length)],
-      colors = ['#facc15', '#38bdf8', '#ec4899', '#22c55e'],
-      duration = 3500,
-    } = options;
-
-    const id = ++celebrationId;
-    playCelebrate();
-    setActive({ id, message, colors, duration });
-
-    setTimeout(() => {
-      setActive(prev => prev?.id === id ? null : prev);
-    }, duration);
-  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const dismiss = useCallback(() => setActive(null), []);
 
-  const CelebrationLayer = useCallback(() => {
-    if (!active) return null;
+  const celebrate = useCallback(({
+    message = MESSAGES[Math.floor(Math.random() * MESSAGES.length)],
+    colors = COLORS,
+    duration = 3500,
+  } = {}) => {
+    const sticker = awardSticker();
+    playCelebrate();
+    // Arthur can't read the message, so say it, unless something is already talking
+    if (!isSpeaking()) {
+      const words = message.replace(/[^\p{L}\p{N}\s'’!?.,&-]/gu, '').trim() || 'Well done!';
+      sayLabel(sticker ? `${words} You found a new friend: ${sticker.name}!` : words);
+    }
+    setActive({ message, colors, sticker });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(dismiss, sticker ? duration + 1500 : duration);
+  }, [dismiss]);
 
-    const confetti = Array.from({ length: 40 }, (_, i) => ({
-      id: i,
-      color: active.colors[i % active.colors.length],
-      left: Math.random() * 100,
-      delay: Math.random() * 1.5,
-      duration: 2 + Math.random() * 1.5,
-      width: 6 + Math.random() * 8,
-      height: 10 + Math.random() * 14,
-      rotation: Math.random() * 360,
-    }));
-
-    return (
-      <div
-        className="fixed inset-0 z-[200] flex flex-col items-center justify-center"
-        onClick={dismiss}
-      >
-        {/* Dim overlay */}
-        <div className="absolute inset-0 bg-black/40" style={{ animation: 'fadeIn 0.3s ease-out' }} />
-
-        {/* Lottie gold stars burst */}
-        <LottieEffect
-          animationData={goldStarsData}
-          className="absolute inset-0 z-[201] pointer-events-none"
-          speed={1.2}
-        />
-
-        {/* Confetti */}
-        {confetti.map(c => (
-          <div
-            key={c.id}
-            className="absolute top-0 animate-confetti-fall"
-            style={{
-              left: `${c.left}%`,
-              animationDelay: `${c.delay}s`,
-              animationDuration: `${c.duration}s`,
-            }}
-          >
-            <div
-              style={{
-                width: c.width,
-                height: c.height,
-                backgroundColor: c.color,
-                borderRadius: 2,
-                transform: `rotate(${c.rotation}deg)`,
-              }}
-            />
-          </div>
-        ))}
-
-        {/* Message */}
-        <h1
-          className="relative z-10 text-5xl font-heading text-sun drop-shadow-lg animate-celebration-text mb-8"
-          style={{ animationDelay: '0.3s' }}
-        >
-          {active.message}
-        </h1>
-
-        {/* Arthur dancing */}
-        <div className="relative z-10 animate-peek-in" style={{ animationDelay: '0.2s' }}>
-          <div className="animate-dance">
-            <ArthurBear expression="excited" size={160} mode="full" />
-          </div>
-        </div>
-
-        {/* Stars behind Arthur */}
-        {Array.from({ length: 12 }).map((_, i) => (
-          <div
-            key={`star-${i}`}
-            className="absolute z-[5] animate-confetti-fall text-2xl"
-            style={{
-              left: `${10 + Math.random() * 80}%`,
-              animationDelay: `${0.5 + Math.random() * 2}s`,
-              animationDuration: `${3 + Math.random() * 2}s`,
-            }}
-          >
-            ✨
-          </div>
-        ))}
-      </div>
-    );
-  }, [active, dismiss, goldStarsData]);
+  const CelebrationLayer = useCallback(
+    () => (active ? <Celebration {...active} onDismiss={dismiss} /> : null),
+    [active, dismiss],
+  );
 
   return { celebrate, CelebrationLayer };
 }

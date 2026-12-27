@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { parentPath } from '../../lib/navigation';
 import BackButton from '../../components/BackButton';
 import { playPop, playSuccess, playBoing, playBuzz } from '../../hooks/useSound';
 import { useParticleBurst } from '../../components/ParticleBurst';
@@ -124,6 +125,7 @@ const ANGER_QUIPS = {
 
 export default function AngerCoolDown() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { burst, ParticleLayer } = useParticleBurst();
   const { peek, ArthurPeekLayer } = useArthurPeek();
   const { shake, ShakeWrapper, shakeStyle } = useScreenShake();
@@ -315,7 +317,7 @@ export default function AngerCoolDown() {
   const handleWinDone = () => {
     const stars = score >= 200 ? 3 : score >= 120 ? 2 : 1;
     recordWin('anger-reactor', stars);
-    navigate(-1);
+    navigate(parentPath(pathname));
   };
 
   const handleRetry = () => {
@@ -594,7 +596,7 @@ export default function AngerCoolDown() {
                 className="px-6 py-3 rounded-full bg-gradient-to-r from-orange-400 to-amber-500 text-white font-heading active:scale-95 transition-transform shadow-lg shadow-orange-500/25">
                 Play Again!
               </button>
-              <button onClick={() => navigate(-1)}
+              <button onClick={() => navigate(parentPath(pathname))}
                 className="px-6 py-3 rounded-full bg-white/10 text-white font-heading active:scale-95 transition-transform">
                 Back
               </button>

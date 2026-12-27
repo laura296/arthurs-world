@@ -3,7 +3,7 @@ import StoryBook from '../../components/StoryBook';
 
 const storyData = {
   title: 'My Feelings Friends',
-  audioDir: '/arthurs-world/audio/feelings-friends',
+  theatre: 'feelings-friends', // drawn cast and backdrops: components/theatre/casting.js
   pages: [
     // ── Page 1: Meet the Friends ──
     {

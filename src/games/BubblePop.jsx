@@ -617,14 +617,7 @@ function BubblePopLevel({ level, onComplete, onBack }) {
       <UnderwaterScene />
 
       {/* Back to level select */}
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       {/* Level indicator */}
       <div className="fixed top-4 left-20 z-50 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1

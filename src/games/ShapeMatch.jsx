@@ -639,14 +639,7 @@ function ShapeMatchLevel({ levelConfig, onComplete, onBack }) {
     <div className="relative w-full h-full overflow-hidden">
       <PlayroomScene round={0} />
 
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <HazelGuide state={guideState} score={score} />
 

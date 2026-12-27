@@ -6,7 +6,7 @@ import {
 } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
-import PuppyImage from './puppy-wash/PuppyImage';
+import PuppyImage from './puppy-wash/CartoonPuppy';
 
 const HEART_COLORS = ['#f472b6', '#ec4899', '#f9a8d4', '#fda4af', '#fb7185'];
 const BUBBLE_COLORS = ['#bfdbfe', '#93c5fd', '#ddd6fe', '#e9d5ff', '#fbcfe8'];

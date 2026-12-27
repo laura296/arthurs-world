@@ -3,7 +3,7 @@ import StoryBook from '../../components/StoryBook';
 
 const storyData = {
   title: 'The Feelings Monster',
-  audioDir: '/arthurs-world/audio/feelings-monster',
+  theatre: 'feelings-monster', // drawn cast and backdrops: components/theatre/casting.js
   pages: [
     // ── Page 1: Meet the Monster ──
     {

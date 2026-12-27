@@ -374,14 +374,7 @@ function TouchCountLevel({ levelConfig, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden">
       <GardenScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       {/* Big count display */}
       <div className="absolute top-4 right-4 z-30 bg-white/80 backdrop-blur-sm rounded-3xl px-6 py-3
@@ -517,14 +510,7 @@ function CompareLevel({ levelConfig, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden">
       <GardenScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="absolute top-4 right-4 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border-2 border-white/50">
         <span className="text-lg font-heading text-amber-800">⭐ {score}</span>
@@ -641,14 +627,7 @@ function NumberOrderLevel({ levelConfig, onComplete, onBack }) {
   return (
     <div className="relative w-full h-full overflow-hidden">
       <GardenScene />
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       <div className="relative z-10 pt-16 pb-2 text-center">
         <h2 className="font-heading text-amber-900 text-xl">🔢 Tap 1, 2, 3...</h2>
@@ -797,14 +776,7 @@ function CountingLevel({ levelConfig, onComplete, onBack }) {
       <GardenScene />
 
       {/* Back to levels */}
-      <button onPointerDown={onBack}
-        className="fixed top-3 left-3 z-50 w-14 h-14 rounded-full bg-white/20 backdrop-blur-md
-                   flex items-center justify-center border border-white/30 active:scale-90 transition-transform"
-        style={{ touchAction: 'none' }}>
-        <svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-          <path d="M15 18l-6-6 6-6" stroke="white" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <BackButton onBack={onBack} />
 
       {/* Score badge */}
       <div className="absolute top-4 right-4 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2

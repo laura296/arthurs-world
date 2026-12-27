@@ -1,16 +1,8 @@
+import { getAudioCtx as getCtx } from '../../lib/audio';
 import { playTone } from '../../hooks/useSound';
 
-const audioCtxRef = { current: null };
 let globalMuted = false;
 
-function getCtx() {
-  if (!audioCtxRef.current) {
-    audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  const ctx = audioCtxRef.current;
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
 
 function isMuted() {
   return globalMuted || window.__arthurMuted;

@@ -1,19 +1,11 @@
+import { getAudioCtx as getCtx } from '../../lib/audio';
 /**
  * Mad Hatter's Tea Party — custom Web Audio sounds.
  * Follows the same pattern as src/hooks/useSound.js (no audio files).
  */
 
-const audioCtxRef = { current: null };
 let globalMuted = false;
 
-function getCtx() {
-  if (!audioCtxRef.current) {
-    audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  const ctx = audioCtxRef.current;
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
 
 /** Sync with global mute state */
 function isMuted() {

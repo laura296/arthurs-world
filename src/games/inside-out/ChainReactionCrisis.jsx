@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { parentPath } from '../../lib/navigation';
 import BackButton from '../../components/BackButton';
 import { playPop, playSuccess, playBoing, playBuzz } from '../../hooks/useSound';
 import { useParticleBurst } from '../../components/ParticleBurst';
@@ -269,6 +270,7 @@ function TapPopChallenge({ target, onComplete, burst, shake, addCombo, pop, say 
 // ─── Main Boss Event ──────────────────────────────────
 export default function ChainReactionCrisis() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { burst, ParticleLayer } = useParticleBurst();
   const { peek, ArthurPeekLayer } = useArthurPeek();
   const { shake, ShakeWrapper } = useScreenShake();
@@ -393,7 +395,7 @@ export default function ChainReactionCrisis() {
     const p = loadProgress();
     p.bossCompleted = true;
     saveProgress(p);
-    navigate(-1);
+    navigate(parentPath(pathname));
   };
 
   const current = CHALLENGES[challengeIdx];
@@ -772,7 +774,7 @@ export default function ChainReactionCrisis() {
               }}>
               Try Again
             </button>
-            <button onClick={() => navigate(-1)}
+            <button onClick={() => navigate(parentPath(pathname))}
               className="px-6 py-3 rounded-full bg-white/10 text-white/60 font-heading active:scale-95 transition-transform">
               Back
             </button>

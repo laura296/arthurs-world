@@ -1,17 +1,15 @@
-import { lazy, Suspense, useEffect, useState, createContext, useContext } from 'react';
+import { lazy, Suspense, useLayoutEffect } from 'react';
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { setGlobalMute } from './hooks/useSound';
 import { SectionProvider } from './contexts/SectionContext';
 import ArthurBear from './components/ArthurBear';
 import GameErrorBoundary from './components/GameErrorBoundary';
 import PageTransition from './components/PageTransition';
-import { useSessionTimer } from './components/SessionTimer';
-
-export const SessionTimerContext = createContext(null);
+import { SessionTimerProvider } from './components/SessionTimer';
 
 // Lazy load all routes
-const ModePicker = lazy(() => import('./pages/ModePicker'));
-const SectionPicker = lazy(() => import('./pages/SectionPicker'));
+const Home = lazy(() => import('./pages/Home'));
+const StickerBook = lazy(() => import('./pages/StickerBook'));
 const GameGrid = lazy(() => import('./pages/GameGrid'));
 const BubblePop = lazy(() => import('./games/BubblePop'));
 const FeedAnimals = lazy(() => import('./games/FeedAnimals'));
@@ -83,75 +81,15 @@ const NumberLine = lazy(() => import('./games/NumberLine'));
 const StackBricks = lazy(() => import('./games/StackBricks'));
 const OddOnePicks = lazy(() => import('./games/OddOnePicks'));
 
-// ── Enhanced Loading Screen ──────────────────────────────────────────
-const LOADING_MESSAGES = [
-  'Getting ready...',
-  'Sprinkling magic...',
-  'Almost there...',
-  'Loading adventures...',
-];
-
-const SPARKLE_POSITIONS = [
-  { angle: 0,   rx: 56, ry: 40, size: 6,  delay: 0 },
-  { angle: 45,  rx: 50, ry: 36, size: 5,  delay: 0.3 },
-  { angle: 90,  rx: 58, ry: 42, size: 7,  delay: 0.6 },
-  { angle: 135, rx: 52, ry: 38, size: 4,  delay: 0.9 },
-  { angle: 180, rx: 54, ry: 40, size: 6,  delay: 1.2 },
-  { angle: 225, rx: 48, ry: 34, size: 5,  delay: 1.5 },
-  { angle: 270, rx: 56, ry: 44, size: 7,  delay: 1.8 },
-  { angle: 315, rx: 50, ry: 38, size: 4,  delay: 2.1 },
-];
-
+/** Shown for a blink while a screen loads. No words: Arthur is there, that's enough. */
 function Loading() {
-  const [msgIdx, setMsgIdx] = useState(0);
-
-  useEffect(() => {
-    const t = setInterval(() => setMsgIdx(i => (i + 1) % LOADING_MESSAGES.length), 1800);
-    return () => clearInterval(t);
-  }, []);
-
   return (
-    <div className="w-full h-full flex flex-col items-center justify-center bg-night gap-4 overflow-hidden">
-      {/* Ambient glow */}
-      <div className="absolute inset-0 pointer-events-none"
-           style={{ background: 'radial-gradient(ellipse at 50% 45%, rgba(250,204,21,0.08) 0%, transparent 60%)' }} />
-
-      {/* Orbiting sparkles */}
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-          {SPARKLE_POSITIONS.map((sp, i) => (
-            <div key={i} className="absolute loading-orbit-sparkle"
-                 style={{
-                   '--orbit-rx': `${sp.rx}px`,
-                   '--orbit-ry': `${sp.ry}px`,
-                   '--orbit-start': `${sp.angle}deg`,
-                   animationDelay: `${sp.delay}s`,
-                 }}>
-              <svg width={sp.size} height={sp.size} viewBox="0 0 20 20">
-                <path d="M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z"
-                      fill="#facc15" opacity="0.8" />
-              </svg>
-            </div>
-          ))}
-        </div>
-
-        {/* Pulse glow behind bear */}
-        <div className="absolute inset-[-30%] rounded-full animate-pulse"
-             style={{ background: 'radial-gradient(circle, rgba(250,204,21,0.12) 0%, transparent 70%)' }} />
-
-        <ArthurBear expression="happy" size={100} className="animate-float relative z-10" />
-      </div>
-
-      <span className="text-xl font-heading text-sun/80 transition-opacity duration-500"
-            key={msgIdx}
-            style={{ animation: 'gentleIn 0.5s ease-out' }}>
-        {LOADING_MESSAGES[msgIdx]}
-      </span>
-
-      {/* Tiny progress dots */}
-      <div className="flex gap-2">
+    <div className="w-full h-full flex flex-col items-center justify-center gap-6"
+         style={{ background: 'radial-gradient(circle at 50% 42%, #fff3cf, #f9c877 85%)' }}>
+      <ArthurBear expression="happy" size={150} className="animate-float" />
+      <div className="flex gap-3" aria-label="Loading">
         {[0, 1, 2].map(i => (
-          <div key={i} className="w-2 h-2 rounded-full bg-sun/40"
+          <div key={i} className="w-4 h-4 rounded-full bg-aw-amber"
                style={{ animation: `loadingDot 1.2s ease-in-out ${i * 0.2}s infinite` }} />
         ))}
       </div>
@@ -163,7 +101,8 @@ function Loading() {
 function MuteByMode({ children }) {
   const { mode } = useParams();
 
-  useEffect(() => {
+  // Layout effect: Quiet has to be on before the game's own effects make a sound
+  useLayoutEffect(() => {
     setGlobalMute(mode === 'quiet');
   }, [mode]);
 
@@ -184,10 +123,10 @@ const G = ({ children }) => <M><S><E><P>{children}</P></E></S></M>;
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<P><ModePicker /></P>} />
+      <Route path="/" element={<P><Home /></P>} />
+      <Route path="/stickers" element={<P><StickerBook /></P>} />
 
       {/* Mode-aware hub routes */}
-      <Route path="/games/:mode" element={<M><P><SectionPicker /></P></M>} />
       <Route path="/games/:mode/:section" element={<M><S><P><GameGrid /></P></S></M>} />
 
         {/* Individual games/stories */}
@@ -278,14 +217,11 @@ function AppRoutes() {
 }
 
 export default function App() {
-  const sessionTimer = useSessionTimer();
-
   return (
-    <SessionTimerContext.Provider value={sessionTimer}>
+    <SessionTimerProvider>
       <Suspense fallback={<Loading />}>
         <AppRoutes />
       </Suspense>
-      <sessionTimer.SessionTimerUI />
-    </SessionTimerContext.Provider>
+    </SessionTimerProvider>
   );
 }

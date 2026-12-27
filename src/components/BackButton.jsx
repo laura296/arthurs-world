@@ -1,20 +1,37 @@
-import { useNavigate } from 'react-router-dom';
+import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { playRichTap } from '../hooks/useSound';
+import { parentPath } from '../lib/navigation';
 
-export default function BackButton() {
+/**
+ * The one always-visible way out of any screen.
+ *
+ * Goes *up* a level (game → section → home) rather than back through browser
+ * history, so it still works after a refresh or when opened from the home
+ * screen. Rendered in a portal so an animated ancestor can never drag it out of
+ * its corner. Solid cream + amber keeps it visible on every background.
+ *
+ * @param {Function} [onBack] — override, e.g. to step from a level to the level map
+ */
+export default function BackButton({ onBack }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
-  return (
+  return createPortal(
     <button
-      onClick={() => { playRichTap(); navigate(-1); }}
-      className="fixed top-3 left-3 z-50 w-20 h-20 rounded-full bg-white/30 backdrop-blur-sm
-                 border-2 border-white/40 shadow-lg
-                 flex items-center justify-center active:scale-90 transition-transform tap-ripple"
+      onClick={() => {
+        playRichTap();
+        if (onBack) onBack();
+        else navigate(parentPath(pathname));
+      }}
+      className="aw-back-button"
       aria-label="Go back"
     >
-      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="15 18 9 12 15 6" />
+      <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor"
+           strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="15 18.5 8.5 12 15 5.5" />
       </svg>
-    </button>
+    </button>,
+    document.body,
   );
 }

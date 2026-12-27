@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { parentPath } from '../../lib/navigation';
 import BackButton from '../../components/BackButton';
 import { playPop, playSuccess, playBoing, playBuzz } from '../../hooks/useSound';
 import { useParticleBurst } from '../../components/ParticleBurst';
@@ -104,6 +105,7 @@ function DomeBackground({ intensity }) {
 
 export default function AlarmAvalanche() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { burst, ParticleLayer } = useParticleBurst();
   const { peek, ArthurPeekLayer } = useArthurPeek();
   const { shake, ShakeWrapper } = useScreenShake();
@@ -290,7 +292,7 @@ export default function AlarmAvalanche() {
   const handleWinDone = () => {
     const stars = score >= 250 ? 3 : score >= 150 ? 2 : 1;
     recordWin('anxiety-dome', stars);
-    navigate(-1);
+    navigate(parentPath(pathname));
   };
 
   const capacityPct = (capacity / MAX_CAPACITY) * 100;
@@ -458,7 +460,7 @@ export default function AlarmAvalanche() {
               className="px-6 py-3 rounded-full bg-gradient-to-r from-teal-400 to-cyan-500 text-indigo-900 font-heading active:scale-95 transition-transform">
               Try Again
             </button>
-            <button onClick={() => navigate(-1)}
+            <button onClick={() => navigate(parentPath(pathname))}
               className="px-6 py-3 rounded-full bg-white/10 text-white font-heading active:scale-95 transition-transform">
               Back
             </button>

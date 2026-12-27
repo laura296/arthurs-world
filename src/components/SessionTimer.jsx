@@ -1,5 +1,7 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import ArthurBear from './ArthurBear';
+import HoldButton from './HoldButton';
+import { speakText } from '../hooks/useNarration';
 
 /**
  * SessionTimer — parent-controlled screen time manager.
@@ -7,12 +9,12 @@ import ArthurBear from './ArthurBear';
  * Activation: Parent long-presses the Arthur Bear icon on ModePicker (3s).
  * A visual moon/sun arc shows remaining time (no numbers — pre-literate).
  * Wind-down: Arthur yawns, screen dims gently, then locks with a "Time to rest!" overlay.
- *
- * Props:
- *   durationMinutes: number (default 20)
- *   enabled: boolean
- *   onTimeUp: () => void
+ * The end time is saved, so closing and reopening the app does not reset it.
  */
+
+const NIGHT_STARS = Array.from({ length: 24 }, (_, i) => ({
+  left: (i * 37 + 11) % 97, top: (i * 23 + 5) % 60, opacity: 0.35 + (i % 5) * 0.12, dur: 2 + (i % 4), delay: (i % 7) * 0.3,
+}));
 
 const TIMER_PRESETS = [10, 15, 20, 30, 45]; // minutes
 
@@ -67,13 +69,11 @@ function WindDownOverlay({ phase, onDismiss }) {
            }} />
 
       {/* Stars appear as it gets "darker" */}
-      {isLocked && Array.from({ length: 20 }).map((_, i) => (
-        <div key={i} className="absolute w-1 h-1 bg-white rounded-full"
+      {isLocked && NIGHT_STARS.map((st, i) => (
+        <div key={i} className="absolute w-1.5 h-1.5 bg-white rounded-full"
              style={{
-               left: `${10 + Math.random() * 80}%`,
-               top: `${5 + Math.random() * 50}%`,
-               opacity: 0.3 + Math.random() * 0.5,
-               animation: `twinkle ${2 + Math.random() * 3}s ease-in-out ${Math.random() * 2}s infinite`,
+               left: `${st.left}%`, top: `${st.top}%`, opacity: st.opacity,
+               animation: `sparkle ${st.dur}s ease-in-out ${st.delay}s infinite`,
              }} />
       ))}
 
@@ -83,7 +83,7 @@ function WindDownOverlay({ phase, onDismiss }) {
                     className="transition-all duration-1000" />
 
         {isWarning && (
-          <p className="text-xl font-heading text-indigo-200 text-center animate-pulse">
+          <p className="text-3xl font-heading text-white text-center drop-shadow-lg animate-pulse">
             🌙 Nearly bedtime...
           </p>
         )}
@@ -96,11 +96,11 @@ function WindDownOverlay({ phase, onDismiss }) {
             <p className="text-sm text-indigo-300/70 text-center">
               Arthur is sleepy now
             </p>
-            {/* Parent unlock — small, unobtrusive */}
-            <button onClick={onDismiss}
-              className="mt-4 text-xs text-indigo-400/40 underline active:text-indigo-300 transition-colors">
-              Continue playing
-            </button>
+            {/* Grown-ups only: needs a 2-second hold, so little fingers can't skip bedtime */}
+            <HoldButton onHold={onDismiss} ms={2000}
+              className="mt-8 rounded-full px-6 py-4 text-sm font-body text-indigo-200/70 border border-indigo-300/20">
+              Grown-ups: hold for 5 more minutes
+            </HoldButton>
           </>
         )}
       </div>
@@ -109,8 +109,7 @@ function WindDownOverlay({ phase, onDismiss }) {
 }
 
 /* ── Compact timer indicator (top-right arc) ── */
-function TimerIndicator({ progress, minutesLeft }) {
-  if (progress <= 0) return null;
+function TimerIndicator({ progress }) {
   const remaining = 1 - progress; // 1 = full, 0 = done
   const urgency = remaining < 0.15;
 
@@ -137,77 +136,80 @@ function TimerIndicator({ progress, minutesLeft }) {
   );
 }
 
-/* ── Main export: SessionTimer manager ── */
-export function useSessionTimer() {
-  const [enabled, setEnabled] = useState(false);
-  const [durationMs, setDurationMs] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [windDown, setWindDown] = useState('none'); // 'none' | 'warning' | 'locked'
-  const [showPicker, setShowPicker] = useState(false);
-  const startRef = useRef(null);
-  const intervalRef = useRef(null);
+/* ── Main export: SessionTimer provider ── */
+const STORAGE_KEY = 'aw-session-timer';
+const SessionTimerContext = createContext(null);
 
-  const startTimer = useCallback((minutes) => {
-    if (minutes <= 0) {
-      setEnabled(false);
-      setDurationMs(0);
-      setElapsed(0);
-      setWindDown('none');
-      setShowPicker(false);
-      return;
-    }
-    setDurationMs(minutes * 60 * 1000);
-    setElapsed(0);
-    setWindDown('none');
-    setEnabled(true);
-    startRef.current = Date.now();
+/** @returns {{ openPicker: Function }} */
+export function useSessionTimer() {
+  return useContext(SessionTimerContext);
+}
+
+function loadTimer() {
+  try {
+    const t = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    // A bedtime lock survives closing the app, but not the night
+    return t && Date.now() - t.endsAt < 8 * 60 * 60 * 1000 ? t : null;
+  } catch { return null; }
+}
+
+/**
+ * Holds the timer. The once-a-second tick lives in SessionTimerUI below, so it
+ * re-renders only the little sun/moon badge and never the game being played.
+ */
+export function SessionTimerProvider({ children }) {
+  const [timer, setTimer] = useState(loadTimer); // { startedAt, endsAt } | null
+  const [showPicker, setShowPicker] = useState(false);
+
+  useEffect(() => {
+    try {
+      if (timer) localStorage.setItem(STORAGE_KEY, JSON.stringify(timer));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch { /* private mode: the timer still works until the app closes */ }
+  }, [timer]);
+
+  const start = useCallback((minutes) => {
+    const now = Date.now();
+    setTimer(minutes > 0 ? { startedAt: now, endsAt: now + minutes * 60000 } : null);
     setShowPicker(false);
   }, []);
 
-  // Tick
+  const api = useMemo(() => ({ openPicker: () => setShowPicker(true) }), []);
+
+  return (
+    <SessionTimerContext.Provider value={api}>
+      {children}
+      {timer && <SessionTimerUI timer={timer} onExtend={() => start(5)} />}
+      {showPicker && <TimerPicker onSelect={start} onClose={() => setShowPicker(false)} />}
+    </SessionTimerContext.Provider>
+  );
+}
+
+function SessionTimerUI({ timer, onExtend }) {
+  const [now, setNow] = useState(Date.now);
+
   useEffect(() => {
-    if (!enabled || !durationMs) return;
-    intervalRef.current = setInterval(() => {
-      const now = Date.now();
-      const e = now - startRef.current;
-      setElapsed(e);
+    setNow(Date.now());
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [timer]);
 
-      const remaining = 1 - (e / durationMs);
-      if (remaining <= 0) {
-        setWindDown('locked');
-        clearInterval(intervalRef.current);
-      } else if (remaining <= 0.1) {
-        setWindDown('warning');
-      }
-    }, 1000);
-    return () => clearInterval(intervalRef.current);
-  }, [enabled, durationMs]);
+  const left = timer.endsAt - now;
+  const progress = Math.min(1, Math.max(0, 1 - left / (timer.endsAt - timer.startedAt)));
+  const phase = left <= 0 ? 'locked' : left <= 60000 ? 'warning' : 'none';
 
-  const progress = durationMs > 0 ? Math.min(elapsed / durationMs, 1) : 0;
-  const minutesLeft = Math.max(0, Math.ceil((durationMs - elapsed) / 60000));
+  useEffect(() => {
+    if (phase !== 'locked') return;
+    // Stop whatever is playing behind the bedtime screen
+    document.querySelectorAll('video, audio').forEach(m => m.pause());
+    window.dispatchEvent(new Event('arthur:bedtime'));
+    speakText('Time to rest now. Night night!');
+  }, [phase]);
 
-  const dismiss = useCallback(() => {
-    // Parent dismisses — add 5 more minutes
-    setDurationMs(d => d + 5 * 60 * 1000);
-    setWindDown('none');
-  }, []);
-
-  const openPicker = useCallback(() => setShowPicker(true), []);
-  const closePicker = useCallback(() => setShowPicker(false), []);
-
-  function SessionTimerUI() {
-    return (
-      <>
-        {enabled && <TimerIndicator progress={progress} minutesLeft={minutesLeft} />}
-        <WindDownOverlay phase={windDown} onDismiss={dismiss} />
-        {showPicker && <TimerPicker onSelect={startTimer} onClose={closePicker} />}
-      </>
-    );
-  }
-
-  return {
-    openPicker,
-    SessionTimerUI,
-    timerActive: enabled,
-  };
+  return (
+    <>
+      {phase !== 'locked' && <TimerIndicator progress={progress} />}
+      <WindDownOverlay phase={phase} onDismiss={onExtend} />
+    </>
+  );
 }

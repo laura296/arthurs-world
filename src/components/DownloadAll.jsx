@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import allAssets from '../data/assetManifest';
+import allAssets from 'virtual:asset-manifest';
 
 /**
  * "Download All" button with progress bar.

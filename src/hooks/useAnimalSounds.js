@@ -9,12 +9,7 @@
  *   playAnimalSound('rooster');
  */
 
-let ctx = null;
-function getCtx() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
+import { getAudioCtx as getCtx } from '../lib/audio';
 
 // ── Rooster ───────────────────────────────────────────────────────
 // Classic "er-er-er-ERRR!" — four ascending sawtooth sweeps
