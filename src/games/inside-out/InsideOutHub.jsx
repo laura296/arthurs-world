@@ -25,8 +25,8 @@ export default function InsideOutHub() {
     <div className="relative w-full h-full overflow-hidden">
       <Headquarters />
       <BackButton />
-      <div className="relative z-10 h-full flex flex-col items-center justify-center gap-6 px-6 pt-24 pb-4">
-        <div className="grid grid-cols-2 gap-6 w-full max-w-[42rem] landscape:max-w-[48rem]">
+      <div className="relative z-10 h-full flex flex-col items-center justify-center gap-6 px-6 pt-24 landscape:pt-4 pb-4">
+        <div className="grid grid-cols-2 gap-6 w-full max-w-[42rem] landscape:max-w-[38rem]">
           {DOORS.map((d, i) => (
             <PictureCard key={d.path} label={d.label} rim={d.rim} delay={i * 0.08} className="aspect-square landscape:aspect-[3/2]"
               onClick={() => { playNavigate(); sayLabel(d.label); navigate(`/games/${mode}/${section}/${d.path}`); }}>
@@ -39,7 +39,7 @@ export default function InsideOutHub() {
             </PictureCard>
           ))}
         </div>
-        <div className="flex gap-2 h-14">
+        <div className="flex gap-2 h-14 shrink-0">
           {orbs.map((c, i) => <MemoryOrb key={i} color={c} size={52} />)}
         </div>
       </div>
