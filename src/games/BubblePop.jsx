@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import UnderwaterScene from '../components/scenes/UnderwaterScene';
@@ -8,6 +9,7 @@ import { playPop, playSuccess, playBoing, playTone, playChomp, playCelebrate } f
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
 import { useLevelProgression } from '../hooks/useLevelProgression';
+import { winSticker } from '../lib/winSticker';
 
 const COLORS = ['#38bdf8', '#facc15', '#ec4899', '#22c55e', '#a78bfa', '#fb923c'];
 
@@ -297,7 +299,7 @@ function WinScreen({ score, onPlayAgain, onNextLevel, hasNextLevel, starsEarned,
       {/* Stars earned */}
       <div className="flex gap-2 items-center mb-2" style={{ animation: 'gentleIn 0.5s 0.5s ease-out both' }}>
         {[1, 2, 3].map((s, i) => (
-          <svg key={i} width={44} height={44} viewBox="0 0 22 22"
+          <svg key={i} width={rem(44)} height={rem(44)} viewBox="0 0 22 22"
             style={{ animation: `celebrateStar 1s ${0.8 + i * 0.2}s ease-out infinite` }}>
             <polygon
               points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
@@ -525,7 +527,7 @@ function BubblePopLevel({ level, onComplete, onBack }) {
       if (next >= GOAL && s < GOAL) {
         playSuccess();
         peek('excited');
-        setTimeout(() => setWon(true), 600);
+        setTimeout(() => { setWon(true); winSticker(); }, 600);
       }
       return next;
     });
@@ -620,7 +622,7 @@ function BubblePopLevel({ level, onComplete, onBack }) {
       <BackButton onBack={onBack} />
 
       {/* Level indicator */}
-      <div className="fixed top-4 left-20 z-50 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1
+      <div className="fixed top-4 left-28 z-50 bg-white/20 backdrop-blur-sm rounded-full px-3 py-1
                       font-heading text-white text-sm border border-white/20">
         {level.label} Level {level.id}
       </div>

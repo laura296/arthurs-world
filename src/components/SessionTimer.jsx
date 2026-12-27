@@ -6,9 +6,9 @@ import { speakText } from '../hooks/useNarration';
 /**
  * SessionTimer — parent-controlled screen time manager.
  *
- * Activation: Parent long-presses the Arthur Bear icon on ModePicker (3s).
+ * Activation: Parent long-presses the Arthur Bear icon on the home screen (3s).
  * A visual moon/sun arc shows remaining time (no numbers — pre-literate).
- * Wind-down: Arthur yawns, screen dims gently, then locks with a "Time to rest!" overlay.
+ * Wind-down: a sleepy Arthur peeks in for the last minute, then the screen locks with a "Time to rest!" overlay.
  * The end time is saved, so closing and reopening the app does not reset it.
  */
 
@@ -54,22 +54,26 @@ function TimerPicker({ onSelect, onClose }) {
 function WindDownOverlay({ phase, onDismiss }) {
   if (phase === 'none') return null;
 
-  const isWarning = phase === 'warning';
-  const isLocked = phase === 'locked';
+  // A minute to go: Arthur yawns in the corner, and the game carries on
+  if (phase === 'warning') {
+    return (
+      <div className="fixed left-4 bottom-4 z-[190] pointer-events-none animate-peek-in flex items-end">
+        <ArthurBear expression="sleepy" size={110} />
+        <span className="text-5xl animate-float">🌙</span>
+      </div>
+    );
+  }
 
   return (
-    <div className={`fixed inset-0 z-[190] flex flex-col items-center justify-center transition-all duration-[2000ms]
-                     ${isLocked ? 'bg-indigo-950/90' : 'bg-indigo-950/40'}`}
-         style={{ pointerEvents: isLocked ? 'auto' : 'none' }}>
+    <div className="fixed inset-0 z-[190] flex flex-col items-center justify-center bg-indigo-950/90 animate-fade-in">
       {/* Dim gradient */}
-      <div className="absolute inset-0 pointer-events-none transition-opacity duration-[3000ms]"
+      <div className="absolute inset-0 pointer-events-none"
            style={{
              background: 'radial-gradient(ellipse at 50% 40%, rgba(99,102,241,0.15), rgba(15,23,42,0.9))',
-             opacity: isLocked ? 1 : 0.4,
            }} />
 
       {/* Stars appear as it gets "darker" */}
-      {isLocked && NIGHT_STARS.map((st, i) => (
+      {NIGHT_STARS.map((st, i) => (
         <div key={i} className="absolute w-1.5 h-1.5 bg-white rounded-full"
              style={{
                left: `${st.left}%`, top: `${st.top}%`, opacity: st.opacity,
@@ -79,17 +83,8 @@ function WindDownOverlay({ phase, onDismiss }) {
 
       <div className="relative z-10 flex flex-col items-center gap-4"
            style={{ animation: 'pop-in 0.8s cubic-bezier(0.34,1.56,0.64,1) forwards' }}>
-        <ArthurBear expression="sleepy" size={isLocked ? 140 : 100}
-                    className="transition-all duration-1000" />
+        <ArthurBear expression="sleepy" size={200} />
 
-        {isWarning && (
-          <p className="text-3xl font-heading text-white text-center drop-shadow-lg animate-pulse">
-            🌙 Nearly bedtime...
-          </p>
-        )}
-
-        {isLocked && (
-          <>
             <p className="text-2xl font-heading text-indigo-100 text-center">
               🌙 Time to rest!
             </p>
@@ -101,8 +96,6 @@ function WindDownOverlay({ phase, onDismiss }) {
               className="mt-8 rounded-full px-6 py-4 text-sm font-body text-indigo-200/70 border border-indigo-300/20">
               Grown-ups: hold for 5 more minutes
             </HoldButton>
-          </>
-        )}
       </div>
     </div>
   );

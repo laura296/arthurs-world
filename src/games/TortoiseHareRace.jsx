@@ -15,6 +15,7 @@ import BackButton from '../components/BackButton';
 import { useCelebration } from '../components/CelebrationOverlay';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { rem } from '../lib/rem';
 
 // ── Palette (Gouache on Kraft) ──────────────────────────────────────
 const C = {
@@ -160,10 +161,8 @@ function TortoiseSprite({ size = 80, winner = false }) {
     <img
       src={winner ? `${SPRITE_BASE}/tortoise-winner.webp` : `${SPRITE_BASE}/tortoise-walking.webp`}
       alt="Tortoise"
-      width={size}
-      height={size}
       className="select-none pointer-events-none"
-      style={{ objectFit: 'contain' }}
+      style={{ width: rem(size * 1.5), height: rem(size * 1.5), objectFit: 'contain' }}
       draggable={false}
     />
   );
@@ -175,10 +174,8 @@ function HareSprite({ hareState = 'sprinting', size = 70 }) {
     <img
       src={src}
       alt="Hare"
-      width={size}
-      height={size}
       className="select-none pointer-events-none"
-      style={{ objectFit: 'contain' }}
+      style={{ width: rem(size * 1.5), height: rem(size * 1.5), objectFit: 'contain' }}
       draggable={false}
     />
   );

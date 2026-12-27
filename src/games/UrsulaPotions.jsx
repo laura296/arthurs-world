@@ -3,6 +3,7 @@ import BackButton from '../components/BackButton';
 import { playSparkle, playSuccess, playBuzz, playBoing, playPop, playPoof } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { winSticker } from '../lib/winSticker';
 
 const IMG = '/arthurs-world/images/disney/ursula';
 const POTION_COLORS = ['#a78bfa', '#7c3aed', '#6d28d9', '#4c1d95'];
@@ -190,13 +191,13 @@ function ShelfIngredient({ ingredientKey, onDragStart, disabled, added }) {
         flex flex-col items-center gap-0.5 transition-all duration-300
         ${added ? 'opacity-20 scale-75' : disabled ? 'opacity-40' : 'cursor-grab active:cursor-grabbing hover:scale-110'}
       `}>
-      <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-purple-900/60 border border-purple-500/30
+      <div className={`w-20 h-20 rounded-xl bg-purple-900/60 border border-purple-500/30
                        flex items-center justify-center shadow-md
                        ${!added && !disabled ? 'hover:bg-purple-800/60 hover:border-purple-400/50 hover:shadow-purple-500/20' : ''}`}>
         <FallbackImg src={ING_IMG[ingredientKey]} alt={ING_LABELS[ingredientKey]} emoji={ING_EMOJI[ingredientKey]}
-             className="w-10 h-10 sm:w-11 sm:h-11 object-contain" style={{ fontSize: '1.8rem' }} />
+             className="w-16 h-16 object-contain" style={{ fontSize: '1.8rem' }} />
       </div>
-      <span className="text-[8px] sm:text-[9px] text-purple-400/60 font-heading text-center leading-tight max-w-14 truncate">
+      <span className="hidden text-xs text-purple-400/60 font-heading text-center leading-tight max-w-14 truncate">
         {ING_LABELS[ingredientKey]}
       </span>
     </div>
@@ -286,6 +287,7 @@ export default function UrsulaPotions() {
         setResult({ success: false, msg: silly.msg });
       }
       setPhase('result');
+      winSticker();
       setTotalBrewed(t => t + 1);
     }, 2000);
   }, [recipe, burst, peek]);
@@ -359,7 +361,7 @@ export default function UrsulaPotions() {
         <span className="text-xl font-heading text-purple-200">{score}/{totalBrewed}</span>
       </div>
 
-      <div className="absolute top-4 left-16 z-20">
+      <div className="absolute top-4 left-28 z-20">
         <span className="text-lg font-heading text-purple-300 drop-shadow-lg"
               style={{ textShadow: '0 0 12px #7c3aed88' }}>Ursula's Potions</span>
       </div>

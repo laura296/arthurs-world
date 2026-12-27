@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react';
 import BackButton from '../components/BackButton';
+import SayBubble from '../components/SayBubble';
 import ArthurBear from '../components/ArthurBear';
 import { playPop, playSuccess, playBoing, playFanfare, playSparkle } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
@@ -135,20 +136,20 @@ function FoodItem({ food, onTap, packed, wobble }) {
         background: packed
           ? '#e5e7eb'
           : food.healthy
-            ? `linear-gradient(135deg, ${food.color}25, ${food.color}10)`
-            : `linear-gradient(135deg, ${food.color}15, ${food.color}08)`,
+            ? `linear-gradient(135deg, #fffaf0, ${food.color}55)`
+            : `linear-gradient(135deg, #fffaf0, ${food.color}35)`,
         border: `3px solid ${packed ? '#d1d5db' : food.healthy ? `${food.color}60` : `${food.color}30`}`,
         boxShadow: packed ? 'none'
           : food.healthy
             ? `0 4px 12px ${food.color}20, 0 0 0 2px ${food.color}15`
             : `0 2px 6px ${food.color}10`,
         touchAction: 'none',
-        minWidth: 72,
-        minHeight: 72,
+        minWidth: '4.75rem',
+        minHeight: '4.75rem',
       }}
       disabled={packed}
     >
-      <span className="text-3xl">{food.emoji}</span>
+      <span className="text-5xl">{food.emoji}</span>
       {packed && <span className="absolute top-0.5 right-0.5 text-sm">✅</span>}
       {/* Subtle golden glow on healthy foods */}
       {food.healthy && !packed && (
@@ -164,7 +165,7 @@ function FoodItem({ food, onTap, packed, wobble }) {
 /* ── Lunchbox display ── */
 function Lunchbox({ items }) {
   return (
-    <div className="relative w-64 h-24 rounded-2xl overflow-hidden"
+    <div className="relative w-80 h-28 rounded-2xl overflow-hidden"
          style={{
            background: 'linear-gradient(135deg, #ef4444, #dc2626)',
            border: '4px solid #b91c1c',
@@ -180,13 +181,13 @@ function Lunchbox({ items }) {
       {/* Slots */}
       <div className="flex items-center justify-center gap-2 h-full px-3">
         {Array.from({ length: LUNCHBOX_SIZE }).map((_, i) => (
-          <div key={i} className="w-12 h-12 rounded-xl flex items-center justify-center"
+          <div key={i} className="w-14 h-14 rounded-xl flex items-center justify-center"
                style={{
                  background: items[i] ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.08)',
                  border: `2px dashed ${items[i] ? 'transparent' : 'rgba(255,255,255,0.2)'}`,
                }}>
             {items[i] ? (
-              <span className="text-2xl"
+              <span className="text-4xl"
                     style={{ animation: `pop-in 0.4s cubic-bezier(0.34,1.56,0.64,1) both` }}>
                 {items[i].emoji}
               </span>
@@ -199,6 +200,8 @@ function Lunchbox({ items }) {
     </div>
   );
 }
+
+const LEFT_TO_PACK = { 4: 'Yum! More please!', 3: 'Crunchy! Three more!', 2: 'Nearly full! Two more!', 1: 'Just one more!' };
 
 export default function ArthursLunchbox() {
   const [showIntro, setShowIntro] = useState(true);
@@ -254,39 +257,25 @@ export default function ArthursLunchbox() {
 
       {showIntro && <IntroOverlay onDone={() => setShowIntro(false)} />}
 
-      <div className="relative z-10 flex flex-col items-center justify-between h-full py-16 px-4">
+      <div className="relative z-10 flex flex-col items-center justify-between h-full py-5 landscape:py-3 px-4">
         {/* Title */}
         <h2 className="font-heading text-amber-800/80 text-lg">
           🥗 Arthur's Lunchbox
         </h2>
 
         {/* Arthur + speech */}
-        <div className="relative flex flex-col items-center">
-          <ArthurBear expression={expression} size={100} />
-          {packedItems.length === 0 && (
-            <div className="absolute -top-2 right-0 bg-white rounded-xl px-3 py-1.5 shadow-lg
-                            text-sm font-heading text-green-700 animate-bounce"
-                 style={{ animation: 'pop-in 0.5s ease-out 1s both' }}>
-              I'm hungry!
-            </div>
+        <div className="flex items-center gap-5">
+          <ArthurBear expression={expression} size={190} />
+          {!showIntro && !isComplete && (
+            <SayBubble text={packedItems.length === 0 ? "I'm hungry!" : LEFT_TO_PACK[LUNCHBOX_SIZE - packedItems.length]} />
           )}
         </div>
 
         {/* Lunchbox */}
         <Lunchbox items={packedItems} />
 
-        {/* Hint */}
-        {!isComplete && packedItems.length > 0 && (
-          <p className="text-sm font-heading text-green-700/60 animate-pulse">
-            {packedItems.length === 1 ? '🍎 More fruit & veg!' :
-             packedItems.length === 3 ? '🥦 Nearly full!' :
-             packedItems.length === 4 ? '🥕 One more!' :
-             '🍌 Keep going!'}
-          </p>
-        )}
-
         {/* Food choices */}
-        <div className="grid grid-cols-4 gap-2 w-full max-w-sm">
+        <div className="grid grid-cols-4 gap-3 w-full max-w-md landscape:grid-cols-8 landscape:max-w-3xl">
           {foods.map(food => (
             <FoodItem
               key={food.id}

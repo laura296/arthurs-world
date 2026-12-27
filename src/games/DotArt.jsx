@@ -188,12 +188,12 @@ export default function DotArt() {
       {/* ── Left sidebar: colours ── */}
       <div className="relative flex flex-col items-center justify-center pt-16 pb-1 px-1 z-10
                       bg-white/25 backdrop-blur-sm rounded-r-2xl border-r border-white/15">
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-2 gap-2">
           {COLOURS.map(c => (
             <button
               key={c}
               onClick={() => { setColour(c); setRainbow(false); playTap(); }}
-              className={`w-9 h-9 rounded-full border-[3px] transition-all shadow-md
+              className={`w-11 h-11 rounded-full border-[3px] transition-all shadow-md
                 ${colour === c && !rainbow
                   ? 'border-gray-800 scale-125 shadow-lg ring-2 ring-white z-10'
                   : c === '#f5f5f4' ? 'border-gray-300' : 'border-white/60'}`}
@@ -203,7 +203,7 @@ export default function DotArt() {
           {/* Rainbow mode button */}
           <button
             onClick={() => { setRainbow(r => !r); playSparkle(); }}
-            className={`w-9 h-9 col-span-2 rounded-full border-[3px] transition-all shadow-md
+            className={`w-11 h-11 col-span-2 rounded-full border-[3px] transition-all shadow-md
               ${rainbow
                 ? 'border-gray-800 scale-110 shadow-lg ring-2 ring-white z-10'
                 : 'border-white/60'}`}
@@ -279,10 +279,9 @@ export default function DotArt() {
                  style={{
                    width: s.r * 0.6,
                    height: s.r * 0.6,
-                   backgroundColor: rainbow ? undefined : colour,
                    background: rainbow
                      ? 'conic-gradient(#ef4444, #f97316, #facc15, #22c55e, #38bdf8, #8b5cf6, #ec4899, #ef4444)'
-                     : undefined,
+                     : colour,
                  }} />
           </button>
         ))}

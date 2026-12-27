@@ -5,6 +5,8 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      spacing: { 13: '3.25rem', 15: '3.75rem', 18: '4.5rem' },
+      scale: { 115: '1.15' },
       fontFamily: {
         heading: ['"Fredoka One"', 'cursive'],
         body: ['"Baloo 2"', 'cursive'],

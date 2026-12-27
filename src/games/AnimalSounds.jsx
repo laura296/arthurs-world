@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import { playAnimalSound } from '../hooks/useAnimalSounds';
@@ -184,7 +185,7 @@ function ExploreLevel({ level, onComplete, onBack }) {
             </div>
             <div className="flex gap-1">
               {[1,2,3].map(i => (
-                <svg key={i} width={36} height={36} viewBox="0 0 22 22">
+                <svg key={i} width={rem(36)} height={rem(36)} viewBox="0 0 22 22">
                   <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
                     fill="#eab308" stroke="#ca8a04" strokeWidth={1} />
                 </svg>

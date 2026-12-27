@@ -18,6 +18,7 @@ import { playPop, playSuccess, playBoing, playSparkle, playCelebrate, playThud, 
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
 import { useCelebration } from '../components/CelebrationOverlay';
+import { winSticker } from '../lib/winSticker';
 
 /* ── Constants ── */
 
@@ -398,7 +399,7 @@ export default function StackBricks() {
         const next = prev + 1;
         if (next >= 3) {
           // Game over — show score screen
-          setTimeout(() => setPhase('gameover'), 500);
+          setTimeout(() => { setPhase('gameover'); winSticker(); }, 500);
         }
         return next;
       });

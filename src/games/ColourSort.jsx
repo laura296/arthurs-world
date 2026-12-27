@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import { playPop, playSuccess, playBoing, playSparkle, playFanfare, playCollectPing } from '../hooks/useSound';
@@ -97,7 +98,7 @@ function SortingRoomScene() {
         <div key={i} className="absolute" style={{
           left: `${15 + i * 22}%`,
           top: 'calc(6% - 6px)',
-          fontSize: 20,
+          fontSize: '1.25rem',
           transform: `translateY(-100%) rotate(${(i * 11 - 15) % 20}deg)`,
           opacity: 0.5,
         }}>
@@ -142,7 +143,7 @@ function Bucket({ colour, isTarget, onTap, sortedCount }) {
       style={{ touchAction: 'none' }}
     >
       {/* Bucket SVG */}
-      <svg width="64" height="56" viewBox="0 0 64 56">
+      <svg className="w-32 h-28 landscape:w-28 landscape:h-24" viewBox="0 0 64 56">
         <defs>
           <linearGradient id={`bucket-${colour.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={colour.light} />
@@ -165,7 +166,7 @@ function Bucket({ colour, isTarget, onTap, sortedCount }) {
 
       {/* Count badge */}
       {sortedCount > 0 && (
-        <div className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-white shadow-md
+        <div className="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-white shadow-md
                         flex items-center justify-center border-2"
           style={{ borderColor: colour.fill }}
         >
@@ -201,8 +202,8 @@ function SortItem({ item, isSelected, onTap, isLeaving }) {
         }
         ${item.wrong ? 'animate-wiggle' : ''}`}
       style={{
-        width: 72,
-        height: 72,
+        width: '6rem',
+        height: '6rem',
         background: `linear-gradient(135deg, ${item.colour.light}, ${item.colour.fill}40)`,
         borderColor: isSelected ? item.colour.fill : `${item.colour.fill}80`,
         boxShadow: isSelected
@@ -310,21 +311,21 @@ function ColourSortLevel({ levelConfig, onComplete, onBack }) {
         {streak >= 3 && <span className="text-lg animate-bounce">🔥{streak}</span>}
       </div>
 
-      <div className="absolute top-4 left-20 z-30 bg-white/80 backdrop-blur-sm rounded-2xl px-4 py-2
+      <div className="absolute top-4 left-28 z-30 bg-white/80 backdrop-blur-sm rounded-2xl px-4 py-2
                       shadow-lg border-2 border-amber-200/60">
         <span className="text-lg font-heading text-amber-800">{levelConfig.label} {levelConfig.title}</span>
       </div>
 
       {!selectedId && unsortedItems.length > 0 && (
-        <div className="absolute top-16 left-0 right-0 flex justify-center z-20">
+        <div className="absolute top-20 left-0 right-0 flex justify-center z-20">
           <div className="bg-white/70 backdrop-blur-sm rounded-xl px-4 py-1 shadow border border-amber-200/40">
             <span className="text-base font-heading text-amber-700">Tap an item, then tap its bucket!</span>
           </div>
         </div>
       )}
 
-      <div className="absolute top-24 left-0 right-0 z-10 flex flex-wrap gap-2 justify-center px-4"
-        style={{ maxHeight: '45%', overflowY: 'auto' }}>
+      <div className="absolute top-32 left-0 right-0 z-10 flex flex-wrap gap-4 content-start justify-center px-4"
+        style={{ maxHeight: '48%', overflowY: 'auto' }}>
         {unsortedItems.map((item) => (
           <SortItem key={item.id} item={item}
             isSelected={selectedId === item.id}
@@ -341,7 +342,7 @@ function ColourSortLevel({ levelConfig, onComplete, onBack }) {
         </div>
       )}
 
-      <div className="absolute bottom-8 left-0 right-0 z-20 flex gap-3 items-end justify-center px-4">
+      <div className="absolute bottom-8 left-0 right-0 z-20 flex gap-6 items-end justify-center px-4">
         {roundColours.map(colour => (
           <Bucket key={colour.id} colour={colour}
             isTarget={selectedItem?.colour.id === colour.id}
@@ -354,7 +355,7 @@ function ColourSortLevel({ levelConfig, onComplete, onBack }) {
         <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
           <div className="flex gap-3">
             {[0, 1, 2].map(i => (
-              <svg key={i} width={52} height={52} viewBox="0 0 22 22"
+              <svg key={i} width={rem(52)} height={rem(52)} viewBox="0 0 22 22"
                 style={{ animationDelay: `${i * 150}ms` }} className="animate-spin-slow drop-shadow-lg">
                 <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
                   fill="#eab308" stroke="#ca8a04" strokeWidth={1} />

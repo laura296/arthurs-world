@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef, useMemo } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import { playPop, playSuccess, playBoing, playSparkle, playFanfare, playCollectPing, playTone } from '../hooks/useSound';
@@ -120,7 +121,7 @@ function GardenScene() {
         { left: '80%', top: '18%', w: 50, opacity: 0.4 },
       ].map((c, i) => (
         <div key={i} className="absolute" style={{ left: c.left, top: c.top, opacity: c.opacity }}>
-          <svg width={c.w} height={c.w * 0.5} viewBox="0 0 100 50">
+          <svg width={rem(c.w)} height={rem(c.w * 0.5)} viewBox="0 0 100 50">
             <ellipse cx="50" cy="35" rx="45" ry="15" fill="white" />
             <ellipse cx="35" cy="25" rx="20" ry="18" fill="white" />
             <ellipse cx="60" cy="22" rx="25" ry="20" fill="white" />
@@ -222,8 +223,8 @@ function NumberButton({ number, onTap, state, delay }) {
             : 'active:scale-90 border-white/60'
         }`}
       style={{
-        width: 80,
-        height: 80,
+        width: '5rem',
+        height: '5rem',
         background: state === 'correct'
           ? `linear-gradient(135deg, #86efac, #22c55e)`
           : state === 'wrong'
@@ -386,7 +387,7 @@ function TouchCountLevel({ levelConfig, onComplete, onBack }) {
         </span>
       </div>
 
-      <div className="absolute top-4 left-20 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2
+      <div className="absolute top-4 left-28 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2
                       shadow-lg border-2 border-white/50">
         <span className="text-lg font-heading text-amber-800">👆 Tap each one!</span>
       </div>
@@ -663,7 +664,7 @@ function NumberOrderLevel({ levelConfig, onComplete, onBack }) {
                   ${isDone ? 'opacity-30 scale-90' : 'active:scale-90 cursor-pointer'}
                   ${isWrong ? 'animate-wiggle' : ''}`}
                 style={{
-                  width: 72, height: 72,
+                  width: '4.5rem', height: '4.5rem',
                   background: isDone ? '#e5e7eb' : `linear-gradient(135deg, ${color}dd, ${color})`,
                   borderColor: isDone ? '#d1d5db' : isWrong ? '#ef4444' : 'rgba(255,255,255,0.6)',
                   boxShadow: isDone ? 'none' : `0 4px 12px ${color}40`,
@@ -786,7 +787,7 @@ function CountingLevel({ levelConfig, onComplete, onBack }) {
       </div>
 
       {/* Level badge */}
-      <div className="absolute top-4 left-20 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2
+      <div className="absolute top-4 left-28 z-30 bg-white/70 backdrop-blur-sm rounded-2xl px-4 py-2
                       shadow-lg border-2 border-white/50">
         <span className="text-lg font-heading text-amber-800">
           {levelConfig.label} {levelConfig.title}
@@ -826,7 +827,7 @@ function CountingLevel({ levelConfig, onComplete, onBack }) {
                 : i === questionNum ? 'bg-white scale-130 shadow-lg shadow-white/60 border-2 border-amber-300'
                 : 'bg-amber-900/20'
             }`}
-            style={{ width: 14, height: 14 }} />
+            style={{ width: '0.875rem', height: '0.875rem' }} />
         ))}
       </div>
 
@@ -835,7 +836,7 @@ function CountingLevel({ levelConfig, onComplete, onBack }) {
         <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
           <div className="flex gap-3">
             {[0, 1, 2].map(i => (
-              <svg key={i} width={52} height={52} viewBox="0 0 22 22"
+              <svg key={i} width={rem(52)} height={rem(52)} viewBox="0 0 22 22"
                 style={{ animationDelay: `${i * 150}ms` }} className="animate-spin-slow drop-shadow-lg">
                 <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
                   fill="#eab308" stroke="#ca8a04" strokeWidth={1} />

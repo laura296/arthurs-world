@@ -3,6 +3,7 @@ import BackButton from '../components/BackButton';
 import { playPop, playSuccess, playBoing, playBuzz, playSparkle } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { rem } from '../lib/rem';
 
 const IMG = '/arthurs-world/images/disney/hades';
 const SPARKLE_COLORS = ['#a78bfa', '#818cf8', '#6366f1', '#c084fc'];
@@ -53,7 +54,7 @@ function CreatureEl({ creature, onCatch }) {
       style={{
         left: creature.x + wobble - creature.size / 2,
         top: creature.y + floatY - creature.size / 2,
-        width: creature.size, height: creature.size,
+        width: rem(creature.size * 1.3), height: rem(creature.size * 1.3),
         opacity: creature.opacity,
         transform: `scale(${creature.scale})`,
         filter: `drop-shadow(0 0 10px ${creature.glow}88)`,
@@ -229,7 +230,7 @@ export default function HadesRiverStyx() {
         </div>
       </div>
 
-      <div className="absolute top-4 left-16 z-20">
+      <div className="absolute top-4 left-28 z-20">
         <span className="text-lg font-heading text-purple-300 drop-shadow-lg"
               style={{ textShadow: '0 0 12px #7c3aed88' }}>River Styx</span>
       </div>

@@ -3,6 +3,7 @@ import BackButton from '../components/BackButton';
 import { playTap, playPop, playPoof, playWhoosh, playSparkle, playCelebrate } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { winSticker } from '../lib/winSticker';
 
 const PALETTE = [
   '#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8',
@@ -273,6 +274,7 @@ export default function Colouring() {
 
     // Celebration on save!
     playCelebrate();
+    winSticker();
     peek('excited');
     if (e?.clientX) {
       burst(e.clientX, e.clientY, {
@@ -294,12 +296,12 @@ export default function Colouring() {
       {/* ── Left sidebar: colour palette ── */}
       <div className="relative flex flex-col items-center justify-center pt-16 pb-1 px-1 z-10
                       bg-amber-900/25 backdrop-blur-sm rounded-r-2xl border-r border-amber-700/15">
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-2 gap-2">
           {PALETTE.map(c => (
             <button
               key={c}
               onClick={() => { setColor(c); if (tool === 'eraser' || tool === 'rainbow') setTool('brush'); playTap(); }}
-              className={`w-9 h-9 rounded-full border-[3px] transition-all shadow-md
+              className={`w-11 h-11 rounded-full border-[3px] transition-all shadow-md
                 ${color === c && tool === 'brush'
                   ? 'border-gray-800 scale-125 shadow-lg ring-2 ring-white z-10'
                   : c === '#f5f5f4' ? 'border-gray-300' : 'border-white/60'}`}
@@ -309,7 +311,7 @@ export default function Colouring() {
           {/* Rainbow brush */}
           <button
             onClick={() => { setTool('rainbow'); playSparkle(); }}
-            className={`w-9 h-9 col-span-2 rounded-full border-[3px] transition-all shadow-md
+            className={`w-11 h-11 col-span-2 rounded-full border-[3px] transition-all shadow-md
               ${tool === 'rainbow'
                 ? 'border-gray-800 scale-110 shadow-lg ring-2 ring-white z-10'
                 : 'border-white/60'}`}
@@ -356,10 +358,9 @@ export default function Colouring() {
                  style={{
                    width: s * 0.8,
                    height: s * 0.8,
-                   backgroundColor: tool === 'rainbow' ? undefined : color,
                    background: tool === 'rainbow'
                      ? 'conic-gradient(#ef4444,#f97316,#facc15,#22c55e,#38bdf8,#8b5cf6,#ec4899,#ef4444)'
-                     : undefined,
+                     : color,
                  }} />
           </button>
         ))}

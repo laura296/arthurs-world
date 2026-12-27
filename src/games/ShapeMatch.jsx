@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { rem } from '../lib/rem';
 import BackButton from '../components/BackButton';
 import LevelSelect from '../components/LevelSelect';
 import { playSuccess, playBoing, playPop, playFanfare, playCollectPing } from '../hooks/useSound';
@@ -61,7 +62,7 @@ const SHAPES = [
 function ShapeSVG({ shape, color, size = 80, outline = false }) {
   const id = `sh-${shape.name}-${color.name}`.replace(/\s/g, '');
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <svg width={rem(size)} height={rem(size)} viewBox={`0 0 ${size} ${size}`}>
       <defs>
         <radialGradient id={`${id}-g`} cx="35%" cy="30%">
           <stop offset="0%" stopColor="white" stopOpacity="0.4" />
@@ -162,7 +163,7 @@ function PlayroomScene({ round }) {
             animation: `seed-float ${4 + d.delay}s ease-in-out ${d.delay}s infinite`,
           }}
         >
-          <svg width={d.size} height={d.size} viewBox={`0 0 ${d.size} ${d.size}`}>
+          <svg width={rem(d.size)} height={rem(d.size)} viewBox={`0 0 ${d.size} ${d.size}`}>
             <g fill={d.color.fill} stroke="none">{d.shape.path(d.size)}</g>
           </svg>
         </div>
@@ -385,7 +386,7 @@ function HazelGuide({ state, score }) {
 function GoldenShapeSVG({ shape, size = 80 }) {
   const id = `golden-${shape.name}`.replace(/\s/g, '');
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
+    <svg width={rem(size)} height={rem(size)} viewBox={`0 0 ${size} ${size}`}>
       <defs>
         <linearGradient id={`${id}-g`} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#fde68a" />
@@ -644,7 +645,7 @@ function ShapeMatchLevel({ levelConfig, onComplete, onBack }) {
       <HazelGuide state={guideState} score={score} />
 
       <div className="absolute top-4 right-4 z-30 bg-white/80 backdrop-blur-sm rounded-2xl px-4 py-2 shadow-lg border-2 border-amber-200/60 flex items-center gap-1.5">
-        <svg width={24} height={24} viewBox="0 0 22 22">
+        <svg width={rem(24)} height={rem(24)} viewBox="0 0 22 22">
           <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8" fill="#eab308" stroke="#ca8a04" strokeWidth={1} />
         </svg>
         <span className="text-xl font-heading text-amber-800">{score}</span>
@@ -692,7 +693,7 @@ function ShapeMatchLevel({ levelConfig, onComplete, onBack }) {
           )}
         </div>
         <div className="mt-3 animate-bounce text-amber-400 text-3xl leading-none select-none" aria-hidden>
-          <svg width={36} height={24} viewBox="0 0 32 20" fill="none">
+          <svg width={rem(36)} height={rem(24)} viewBox="0 0 32 20" fill="none">
             <path d="M4 4 L16 16 L28 4" stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
@@ -713,22 +714,18 @@ function ShapeMatchLevel({ levelConfig, onComplete, onBack }) {
                 return (
                   <button key={`${opt.id}-${i}-${questionKey}`} onClick={() => pickOption(opt)}
                     className={`rounded-3xl shadow-lg flex items-center justify-center transition-all duration-200 border-4
-                      ${isWrong ? 'animate-wiggle bg-red-100 border-red-400 scale-90'
+                      ${isWrong ? 'animate-wiggle bg-white border-amber-200 scale-90'
                         : isRight ? 'bg-green-100 border-green-400 scale-115'
                         : isHinted ? 'bg-white border-amber-300 shadow-amber-200/50 shadow-xl'
                         : 'bg-white/95 border-white/70 active:scale-90 hover:bg-white hover:shadow-xl'}`}
                     style={{
-                      width: optSize, height: optSize,
+                      width: rem(optSize), height: rem(optSize),
                       animation: `pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) ${i * 0.1}s both`,
                       ...(isHinted && !isWrong && !isRight ? {
                         animation: `pop-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) ${i * 0.1}s both, hint-glow 1.2s ease-in-out infinite`,
                       } : {}),
                     }}>
-                    {isWrong
-                      ? <svg width={svgSize * 0.6} height={svgSize * 0.6} viewBox="0 0 24 24">
-                          <path d="M6 6L18 18M18 6L6 18" stroke="#ef4444" strokeWidth={4} strokeLinecap="round" />
-                        </svg>
-                      : <ShapeSVG shape={opt.shape} color={opt.colour} size={svgSize} />}
+                    <ShapeSVG shape={opt.shape} color={opt.colour} size={svgSize} />
                   </button>
                 );
               })}
@@ -742,10 +739,10 @@ function ShapeMatchLevel({ levelConfig, onComplete, onBack }) {
           <div key={i}
             className={`rounded-full transition-all duration-300 ${
               i < questionNum ? 'bg-amber-400 shadow-sm shadow-amber-400/50'
-                : i === questionNum ? 'bg-white scale-130 shadow-lg shadow-white/60 border-2 border-amber-300'
+                : i === questionNum ? 'bg-white scale-125 shadow-lg shadow-white/60 border-2 border-amber-300'
                 : 'bg-amber-900/20'
             }`}
-            style={{ width: 14, height: 14 }} />
+            style={{ width: '0.875rem', height: '0.875rem' }} />
         ))}
       </div>
 
@@ -753,7 +750,7 @@ function ShapeMatchLevel({ levelConfig, onComplete, onBack }) {
         <div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
           <div className="flex gap-3">
             {[0, 1, 2].map(i => (
-              <svg key={i} width={52} height={52} viewBox="0 0 22 22"
+              <svg key={i} width={rem(52)} height={rem(52)} viewBox="0 0 22 22"
                 style={{ animationDelay: `${i * 150}ms` }} className="animate-spin-slow drop-shadow-lg">
                 <polygon points="11,1 14,8 21,8 15.5,13 17.5,20 11,16 4.5,20 6.5,13 1,8 8,8"
                   fill="#eab308" stroke="#ca8a04" strokeWidth={1} />

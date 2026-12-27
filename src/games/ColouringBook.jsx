@@ -3,6 +3,7 @@ import BackButton from '../components/BackButton';
 import { playTap, playPop, playPoof, playWhoosh, playSparkle, playCelebrate } from '../hooks/useSound';
 import { useParticleBurst } from '../components/ParticleBurst';
 import { useArthurPeek } from '../components/ArthurPeek';
+import { winSticker } from '../lib/winSticker';
 
 /* ── Coloring pages ── */
 const IMG = '/arthurs-world/images/colouring';
@@ -62,7 +63,7 @@ function PagePicker({ onSelect }) {
 
         {/* 2×2 grid */}
         <div className="grid grid-cols-2 gap-4 w-full max-w-2xl"
-             style={{ maxHeight: '78vh' }}>
+             style={{ maxHeight: '80vh' }}>
           {PAGES.map((page, i) => (
             <button
               key={page.id}
@@ -258,6 +259,7 @@ export default function ColouringBook() {
 
     // Celebration on save!
     playCelebrate();
+    winSticker();
     peek('excited');
     if (e?.clientX) {
       burst(e.clientX, e.clientY, {
@@ -292,17 +294,17 @@ export default function ColouringBook() {
   return (
     <div className="relative w-full h-full overflow-hidden flex">
       <ArtStudioBg />
-      <BackButton />
+      <BackButton onBack={() => { playTap(); goBack(); }} />
 
       {/* ── Left sidebar: colour palette ── */}
       <div className="relative flex flex-col items-center justify-center pt-16 pb-1 px-1 z-10
                       bg-amber-900/30 backdrop-blur-sm rounded-r-2xl border-r border-amber-700/20">
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-2 gap-2">
           {PALETTE.map(c => (
             <button
               key={c}
               onClick={() => { setColor(c); setIsEraser(false); playTap(); }}
-              className={`w-9 h-9 rounded-full border-[3px] transition-all shadow-md
+              className={`w-11 h-11 rounded-full border-[3px] transition-all shadow-md
                 ${color === c && !isEraser
                   ? 'border-gray-800 scale-125 shadow-lg ring-2 ring-white z-10'
                   : c === '#f5f5f4' ? 'border-gray-300' : 'border-white/60'}`}
@@ -313,13 +315,13 @@ export default function ColouringBook() {
       </div>
 
       {/* ── Centre: image + canvas ── */}
-      <div className="relative flex-1 flex items-center justify-center z-10">
+      <div className="relative flex-1 min-w-0 flex items-center justify-center z-10 m-2" style={{ containerType: 'size' }}>
         <div
           ref={containerRef}
           className="relative max-w-full shadow-2xl rounded-xl overflow-hidden bg-white
                      ring-2 ring-amber-700/20"
           style={imgSize
-            ? { aspectRatio: `${imgSize.w} / ${imgSize.h}`, height: 'calc(100% - 16px)' }
+            ? { aspectRatio: `${imgSize.w} / ${imgSize.h}`, width: `min(100cqw, ${(100 * imgSize.w / imgSize.h).toFixed(2)}cqh)` }
             : { width: '100%', height: 'calc(100% - 16px)' }}
         >
           <img

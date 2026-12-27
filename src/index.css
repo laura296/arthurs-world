@@ -437,3 +437,12 @@
   transform: translateY(7px) scale(0.98);
   box-shadow: 0 1px 0 var(--rim, #e8a22c), 0 6px 12px rgba(80, 40, 90, 0.3);
 }
+
+/* Game screens: rem units grow with the screen (see Big in App.jsx) */
+html.aw-big { font-size: clamp(16px, 2.75vmin, 25px); }
+
+/* Inside Out: worries drifting up past the console */
+@keyframes worry-rise {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100vh - 12rem)); }
+}

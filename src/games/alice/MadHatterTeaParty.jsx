@@ -8,6 +8,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { rem } from '../../lib/rem';
 import BackButton from '../../components/BackButton';
 import { useCelebration } from '../../components/CelebrationOverlay';
 import { useParticleBurst } from '../../components/ParticleBurst';
@@ -42,7 +43,7 @@ function TeaObject({ objectId, size = 60, ghost = false, glowing = false }) {
   const opacity = ghost ? 0.7 : 1;
 
   return (
-    <svg width={s} height={s} viewBox="0 0 60 60" style={{ opacity, filter: glowing ? 'drop-shadow(0 0 8px #F5B041)' : undefined }}>
+    <svg width={rem(s)} height={rem(s)} viewBox="0 0 60 60" style={{ opacity, filter: glowing ? 'drop-shadow(0 0 8px #F5B041)' : undefined }}>
       {obj.group === 'cup' && (
         <g>
           {/* Cup body */}
@@ -143,8 +144,8 @@ function EmptySlot({ objectId, size = 60, hintLevel = 0, slotRef }) {
       ref={slotRef}
       className="flex items-center justify-center rounded-xl"
       style={{
-        width: size * obj.size,
-        height: size * obj.size,
+        width: rem(size * obj.size),
+        height: rem(size * obj.size),
         border: `3px dashed ${isGold ? COLORS.gold : COLORS.amber}`,
         background: isGold ? COLORS.slotGoldGlow : COLORS.slotGlow,
         animation: isPulsing
@@ -152,7 +153,7 @@ function EmptySlot({ objectId, size = 60, hintLevel = 0, slotRef }) {
           : undefined,
       }}
     >
-      <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 20 20" opacity="0.3">
+      <svg width={rem(size * 0.5)} height={rem(size * 0.5)} viewBox="0 0 20 20" opacity="0.3">
         <text x="10" y="15" textAnchor="middle" fontSize="16" fill={COLORS.amber}>?</text>
       </svg>
     </div>
@@ -584,20 +585,20 @@ export default function MadHatterTeaParty() {
       </div>
 
       {/* Characters — positioned left and right of table */}
-      <div className="absolute z-10" style={{ left: '2%', top: '8%' }}>
+      <div className="absolute z-10" style={{ left: '14%', top: '11%' }}>
         <MadHatter reaction={hatterReaction} />
       </div>
-      <div className="absolute z-10" style={{ right: '3%', top: '18%' }}>
+      <div className="absolute z-10" style={{ right: '8%', top: '14%' }}>
         <MarchHare reaction={hareReaction} />
       </div>
-      <div className="absolute z-10" style={{ right: '12%', top: '36%' }}>
+      <div className="absolute z-10" style={{ left: '46%', top: '29%' }}>
         <Dormouse reaction={dormouseReaction} />
       </div>
 
       {/* Pattern row — objects on the table */}
       <div
         className="absolute left-0 right-0 flex items-center justify-center gap-3 z-10 px-4"
-        style={{ top: '44%', transform: 'translateY(-50%)' }}
+        style={{ top: '49%', transform: 'translateY(-50%)' }}
       >
         {patternItems.map(({ objectId, idx, isMissing, isFilled }) => {
           if (isMissing && !isFilled) {
@@ -607,7 +608,7 @@ export default function MadHatterTeaParty() {
               <div key={idx} className="flex-shrink-0">
                 <EmptySlot
                   objectId={objectId}
-                  size={60}
+                  size={puzzle.pattern.length > 6 ? 50 : 72}
                   hintLevel={isHintTarget ? hintLevel : 0}
                   slotRef={el => { slotRefs.current[idx] = el; }}
                 />
@@ -624,7 +625,7 @@ export default function MadHatterTeaParty() {
                 animation: isFilled ? 'item-place 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)' : undefined,
               }}
             >
-              <TeaObject objectId={displayId} size={60} />
+              <TeaObject objectId={displayId} size={puzzle.pattern.length > 6 ? 50 : 72} />
             </div>
           );
         })}
@@ -656,7 +657,7 @@ export default function MadHatterTeaParty() {
               onTouchStart={onTouchStart(objectId)}
               onMouseDown={onMouseDown(objectId)}
             >
-              <TeaObject objectId={objectId} size={70} />
+              <TeaObject objectId={objectId} size={104} />
             </div>
           );
         })}
@@ -667,14 +668,14 @@ export default function MadHatterTeaParty() {
         <div
           className="fixed pointer-events-none z-50"
           style={{
-            left: dragPos.x - 35,
-            top: dragPos.y - 35,
-            transform: 'scale(1.15) rotate(-3deg)',
+            left: dragPos.x,
+            top: dragPos.y,
+            transform: 'translate(-50%, -50%) scale(1.15) rotate(-3deg)',
             opacity: 0.85,
             filter: 'drop-shadow(0 4px 12px rgba(0,0,0,0.2))',
           }}
         >
-          <TeaObject objectId={dragging.objectId} size={70} ghost />
+          <TeaObject objectId={dragging.objectId} size={104} ghost />
         </div>
       )}
 

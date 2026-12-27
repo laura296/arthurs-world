@@ -174,15 +174,15 @@ export default function StampArt() {
       {showIntro && <IntroOverlay onDone={() => setShowIntro(false)} />}
 
       {/* ── Left sidebar: stamp picker ── */}
-      <div className="relative flex flex-col items-center pt-16 pb-1 px-1 overflow-y-auto no-scrollbar z-10
+      <div className="relative flex flex-col items-center pt-24 pb-1 px-1 overflow-y-auto no-scrollbar z-10
                       bg-amber-800/15 backdrop-blur-sm rounded-r-2xl border-r border-amber-700/10">
         <div className="grid grid-cols-2 gap-1">
           {STAMPS.map((s, i) => (
             <button
               key={s.emoji}
               onClick={() => { setStampIdx(i); setRandomMode(false); playTap(); }}
-              className={`w-10 h-10 rounded-xl flex items-center justify-center
-                text-xl transition-all shadow-md
+              className={`w-13 h-13 rounded-xl flex items-center justify-center
+                text-3xl transition-all shadow-md
                 ${stampIdx === i && !randomMode
                   ? 'bg-amber-200 border-[3px] border-gray-800 scale-115 shadow-lg z-10'
                   : 'bg-white/90 border-[3px] border-white/60'}`}
@@ -193,7 +193,7 @@ export default function StampArt() {
           {/* Random mode */}
           <button
             onClick={() => { setRandomMode(r => !r); playPop(); }}
-            className={`w-10 h-10 col-span-2 rounded-xl flex items-center justify-center
+            className={`w-13 h-13 col-span-2 mx-auto rounded-xl flex items-center justify-center
               text-sm font-heading transition-all shadow-md border-[3px]
               ${randomMode
                 ? 'bg-amber-200 border-gray-800 scale-110 shadow-lg z-10'
